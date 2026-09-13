@@ -18,6 +18,8 @@ interface __BaseEnv_Env {
 	LIVE_PAYMENTS_UNLOCK?: string;
 	STRIPE_SECRET_KEY: string;
 	STRIPE_WEBHOOK_SECRET: string;
+	/** Shared World 2.0 gateway → destination handoff (Bearer). Optional until cutover. */
+	GATEWAY_HANDOFF_TOKEN?: string;
 	OPERATOR_TEST_TOKEN: string;
 	OPERATOR_TOKEN?: string;
 	RESEND_API_KEY?: string;
