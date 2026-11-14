@@ -16,6 +16,14 @@ catalogue v3 (`master-catalogue.csv`, `booking-records.json`); prices come from 
 pinned snapshot when the site has one (pin re-verified on every run), otherwise from catalogue v3
 booking records, which is flagged on the page's reviewer panel.
 
+Booking panel (local test mode only): `site.json` points the price source and the `/rfad/` panel
+assets at the shared resort Worker (`~/Desktop/wowatour-resort-bookings`), whose SYNTHETIC test-only
+storefront for this site accepts only this preview's loopback origin (`preview_port`) and only this
+site's pinned products. A page shows the form only when its lead record is in the pinned snapshot.
+Quotes are recalculated by the Worker; checkout goes to the local Stripe stub; real bookings stay
+blocked (terms unverified, supplier payment not set up). Panel UI text is marked `data-rfad-policy`
+so the cross-site duplicate-copy check ignores it.
+
 | File | Purpose |
 |---|---|
 | `site.json` | site key, shell/config modules, price source, links, output folder, preview port, build-check bases |

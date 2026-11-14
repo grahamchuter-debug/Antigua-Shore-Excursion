@@ -4,10 +4,12 @@
   "repo_root_rel": "../..",
   "og_image_required": false,
   "price_source": {
-    "type": "catalogue"
+    "type": "snapshot",
+    "snapshot": "../../wowatour-resort-bookings/data/catalogue-snapshot.json",
+    "pin": "../../wowatour-resort-bookings/src/snapshot-pin.ts"
   },
-  "booking_panel": false,
-  "rfad_assets_rel": null,
+  "booking_panel": true,
+  "rfad_assets_rel": "../../wowatour-resort-bookings/site",
   "preview_prefixes": [
     "/resort-day-passes"
   ],
@@ -16,7 +18,7 @@
   "config_module": "antigua_config",
   "nav_brand": "Antigua Shore",
   "port_label": "Antigua",
-  "preview_port": 8934,
+  "preview_port": 8944,
   "tour_links": [
     [
       "/antigua-port-guide/",

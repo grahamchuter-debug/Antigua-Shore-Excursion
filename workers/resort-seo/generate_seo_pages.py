@@ -408,7 +408,7 @@ def booking_form_html(p: dict) -> str:
     else:
         who, note = "Adults", "Children and infants can't be booked online for this resort yet."
     max_guests = min(10, p["max_guests_per_booking"])
-    return f"""<div class="booking-panel" data-rfad-booking-panel>
+    return f"""<div class="booking-panel" data-rfad-booking-panel data-rfad-policy>
       <form class="booking-form" id="rfad-booking-form" data-listing-id="{escape(p['listing_id'])}" data-payment-mode="{escape(p['payment_mode'])}" data-terms-verified="false" novalidate>
         <fieldset class="booking-fieldset">
           <legend>Date</legend>
@@ -580,7 +580,7 @@ def product_page(g: dict, groups: list[dict], snap: dict | None) -> str:
     if pinned:
         sp = next(p for p in snap["products"] if p["listing_id"] == lead["id"])
         booking = f"""<section class="rfad-section" aria-labelledby="book-h"><h2 id="book-h">Book (test mode)</h2>
-      <p>Choose your date and number of guests to see the exact amount for your group. In this preview the pay button stays disabled.</p>
+      <p data-rfad-policy>Choose your date and number of guests to see the exact amount for your group. In this preview the pay button stays disabled.</p>
       {booking_form_html(sp)}</section>"""
         booking_note = f"Booking panel: Stage 3 form, test mode, local Worker only (localhost:8796); product {lead['id']} is in the pinned snapshot."
     else:
