@@ -1,0 +1,58 @@
+/* Resort day-pass SEO preview pages. Self-contained: the site's compiled Tailwind CSS does not scan this folder. */
+.rfad-main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; color: #1f2937; font-size: 1rem; line-height: 1.65; }
+.rfad-test-banner { background: #fef3c7; border: 2px solid #d97706; color: #78350f; font-weight: 700; text-align: center; padding: .6rem 1rem; border-radius: .75rem; margin-bottom: 1rem; }
+.rfad-breadcrumb { font-size: .85rem; color: #6b7280; margin-bottom: 1.25rem; }
+.rfad-breadcrumb a { color: #0e7490; text-decoration: underline; }
+.rfad-section { margin: 0 0 2.25rem; }
+.rfad-section h2 { font-size: 1.45rem; font-weight: 700; color: #111827; margin: 0 0 .75rem; line-height: 1.3; }
+.rfad-section h3 { font-size: 1.1rem; font-weight: 700; color: #111827; margin: 1.25rem 0 .5rem; }
+.rfad-section p { margin: 0 0 .85rem; }
+.rfad-intro p:first-child { font-size: 1.1rem; }
+.rfad-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .75rem; margin: 0; }
+.rfad-glance div { border: 1px solid #e0f2fe; background: #f8fafc; border-radius: .75rem; padding: .75rem 1rem; }
+.rfad-glance dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: #64748b; font-weight: 600; }
+.rfad-glance dd { margin: .25rem 0 0; font-size: .95rem; }
+.rfad-table-wrap { overflow-x: auto; }
+.rfad-table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: .5rem 0 .75rem; }
+.rfad-table th, .rfad-table td { border: 1px solid #e2e8f0; padding: .55rem .7rem; text-align: left; vertical-align: top; }
+.rfad-table thead th { background: #f1f5f9; font-weight: 700; }
+.rfad-table tbody th { font-weight: 600; }
+.rfad-table a { color: #0e7490; text-decoration: underline; }
+.rfad-note, .rfad-muted { font-size: .88rem; color: #475569; }
+.rfad-option { margin-bottom: 1.25rem; }
+.rfad-not-confirmation { border-left: 4px solid #0e7490; background: #ecfeff; padding: .75rem 1rem; border-radius: .5rem; font-weight: 600; }
+.rfad-faq { border: 1px solid #e2e8f0; border-radius: .75rem; padding: .8rem 1rem; margin-bottom: .6rem; background: #fff; }
+.rfad-faq summary { font-weight: 600; cursor: pointer; }
+.rfad-faq p { margin: .6rem 0 0; color: #374151; }
+.rfad-flag { display: inline-block; font-size: .7rem; font-weight: 700; color: #92400e; background: #fef3c7; border: 1px solid #f59e0b; border-radius: .4rem; padding: 0 .35rem; margin-left: .4rem; vertical-align: middle; }
+.rfad-related { border-top: 1px solid #e5e7eb; padding-top: 1.25rem; margin-bottom: 2rem; }
+.rfad-related h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .6rem; }
+.rfad-related ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; padding: 0; margin: 0; }
+.rfad-related a { color: #0e7490; text-decoration: underline; font-weight: 500; }
+.rfad-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.rfad-card__link { display: flex; flex-direction: column; gap: .35rem; height: 100%; border: 1px solid #bae6fd; border-radius: 1rem; padding: 1rem 1.1rem; background: #f0f9ff; color: inherit; text-decoration: none; }
+.rfad-card__link:hover, .rfad-card__link:focus { border-color: #0e7490; }
+.rfad-card__title { font-size: 1.05rem; color: #0f172a; }
+.rfad-card__meta { font-size: .88rem; color: #334155; }
+.rfad-card__cta { font-size: .88rem; color: #0e7490; font-weight: 600; margin-top: auto; }
+.rfad-reviewer { border: 2px dashed #b45309; background: #fffbeb; border-radius: 1rem; padding: 1rem 1.25rem; font-size: .85rem; color: #451a03; }
+.rfad-reviewer h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .25rem; }
+.rfad-reviewer__sub { margin: 0 0 .5rem; font-weight: 600; }
+.rfad-reviewer ul { margin: 0; padding-left: 1.1rem; }
+.rfad-reviewer li { margin-bottom: .5rem; }
+.rfad-guide-port { border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.rfad-guide-port ul { padding-left: 1.1rem; }
+.rfad-guide-port li { margin-bottom: .45rem; }
+.rfad-guide-port a { color: #0e7490; text-decoration: underline; font-weight: 600; }
+/* Stage 3 booking form (test mode) when /rfad/css/resort.css is not on the page */
+.booking-panel { border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1rem 1.25rem; background: #f8fafc; }
+.booking-fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+.booking-fieldset legend { font-weight: 700; margin-bottom: .4rem; }
+.booking-fieldset label { display: block; margin-bottom: .6rem; font-size: .92rem; }
+.booking-fieldset input { display: block; margin-top: .25rem; width: 100%; max-width: 22rem; border: 1px solid #cbd5e1; border-radius: .5rem; padding: .45rem .6rem; }
+.booking-panel .help { font-size: .82rem; color: #64748b; }
+.booking-actions { display: flex; gap: .75rem; margin-top: 1rem; }
+.booking-actions .btn { border-radius: .6rem; padding: .55rem 1rem; font-weight: 600; border: 1px solid #0e7490; }
+.booking-actions .btn--solid { background: #0e7490; color: #fff; }
+.booking-actions .btn--solid[disabled] { opacity: .5; cursor: not-allowed; }
+.consent { display: flex; gap: .5rem; font-size: .9rem; align-items: flex-start; }

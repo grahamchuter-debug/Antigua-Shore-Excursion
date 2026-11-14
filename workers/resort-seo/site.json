@@ -1,0 +1,49 @@
+{
+  "site_key": "antigua",
+  "domain": "antiguashoreexcursion.com",
+  "repo_root_rel": "../..",
+  "og_image_required": false,
+  "price_source": {
+    "type": "catalogue"
+  },
+  "booking_panel": false,
+  "rfad_assets_rel": null,
+  "preview_prefixes": [
+    "/resort-day-passes"
+  ],
+  "hub_guide_url": "https://caribbeanshoreexcursion.com/caribbean-resort-day-passes/",
+  "shell_module": "antigua_shell",
+  "config_module": "antigua_config",
+  "nav_brand": "Antigua Shore",
+  "port_label": "Antigua",
+  "preview_port": 8934,
+  "tour_links": [
+    [
+      "/antigua-port-guide/",
+      "Antigua cruise port guide"
+    ],
+    [
+      "/best-beaches-in-antigua-for-cruise-passengers/",
+      "Best beaches in Antigua for cruise passengers"
+    ],
+    [
+      "/classic-beach-day/",
+      "Classic beach day"
+    ],
+    [
+      "/one-day-in-antigua-from-a-cruise-ship/",
+      "One day in Antigua from a cruise ship"
+    ]
+  ],
+  "out_dir": "~/Desktop/resort-for-a-day-data/previews/antigua",
+  "build_check": {
+    "change_base": "3795cdf4a211b27375a42ff98e0f549e4977f31c",
+    "build_base": "3795cdf4a211b27375a42ff98e0f549e4977f31c",
+    "resort_path": "workers/resort-seo/",
+    "build_cmds": [
+      "python3 scripts/build-antigua-site.py",
+      "python3 scripts/generate-book-pages.py"
+    ]
+  },
+  "trailing_slash": true
+}
