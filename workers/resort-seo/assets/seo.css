@@ -34,7 +34,7 @@
 .rfad-card__link:hover, .rfad-card__link:focus { border-color: #0e7490; }
 .rfad-card__title { font-size: 1.05rem; color: #0f172a; }
 .rfad-card__meta { font-size: .88rem; color: #334155; }
-.rfad-card__cta { font-size: .88rem; color: #0e7490; font-weight: 600; margin-top: auto; }
+.rfad-card__cta { display: inline-block; align-self: flex-start; margin-top: auto; padding: .4rem .9rem; border-radius: 999px; background: #0d7377; color: #fff; font-size: .88rem; font-weight: 600; }
 .rfad-reviewer { border: 2px dashed #b45309; background: #fffbeb; border-radius: 1rem; padding: 1rem 1.25rem; font-size: .85rem; color: #451a03; }
 .rfad-reviewer h2 { font-size: 1rem; font-weight: 700; margin: 0 0 .25rem; }
 .rfad-reviewer__sub { margin: 0 0 .5rem; font-weight: 600; }
