@@ -2,24 +2,25 @@
 """Resort day-pass SEO PREVIEW pages: one canonical product page per product group
 (Option 1: one page per property) plus the port's /resort-day-passes/ collection page.
 
-    python3 <resort-seo dir>/generate_seo_pages.py [--out DIR]
+    python3 <resort-seo dir>/generate_seo_pages.py [--config SITE.json] [--out DIR]
 
 Preview only. Pages are written OUTSIDE the repository (default
 ~/Desktop/resort-for-a-day-data/previews/<site>/), carry noindex,nofollow, a TEST PREVIEW
 banner, a self-canonical to the future URL on the owning site and a visible reviewer
-panel. Nothing here is part of the tour site build or deploy (the resort-seo folder sits
-under workers/, which .assetsignore excludes and the Tailwind content globs do not scan).
+panel. Nothing here is part of the tour site build or deploy.
 
 Inputs (read-only):
-  * site.json next to this script: which site, which product groups, links, price source;
+  * the site config (default: site.json next to this script): which site, which product groups,
+    links, price source, page chrome;
   * central copy, one JSON per product group / site / hub:
       ~/Desktop/resort-for-a-day-data/content/resort-seo/;
   * catalogue facts: catalogue-v3-2026-11-13/reports/master-catalogue.csv and booking-records.json;
   * prices: the resort Worker's pinned snapshot where the site has one (pin verified against
     snapshot-pin.ts), otherwise catalogue v3 booking-records.json (flagged "not pinned").
 
-The site's own *_shell.py is imported read-only (bytecode writing disabled) for the page
-chrome; the tour navigation, footer, trust strip, images and site-wide JSON-LD are replaced.
+Page chrome: sites with a *_shell.py (config "shell_module") import it read-only (bytecode writing
+disabled) and replace its tour navigation, footer, trust strip, images and site-wide JSON-LD.
+Sites without one ("shell_module": null) get a standalone page using only /rfad-seo/ styles.
 """
 from __future__ import annotations
 
@@ -36,40 +37,90 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-CFG = json.loads((HERE / "site.json").read_text(encoding="utf-8"))
-ROOT = (HERE / CFG["repo_root_rel"]).resolve()
+
+
+def _config_path() -> Path:
+    if "--config" in sys.argv:
+        return Path(sys.argv[sys.argv.index("--config") + 1]).expanduser().resolve()
+    return HERE / "site.json"
+
+
+CFG_PATH = _config_path()
+CFG = json.loads(CFG_PATH.read_text(encoding="utf-8"))
+ROOT = (Path(CFG["repo_root"]).expanduser() if CFG.get("repo_root") else CFG_PATH.parent / CFG["repo_root_rel"]).resolve()
 DATA = Path.home() / "Desktop" / "resort-for-a-day-data"
 CONTENT = DATA / "content" / "resort-seo"
 CATALOGUE = DATA / "catalogue-v3-2026-11-13" / "reports"
 REFERENCE_PATTERN = "^W2RFD-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{8}$"
 
-sys.path.insert(0, str(ROOT / "scripts"))
-shell = importlib.import_module(CFG["shell_module"])
-config = importlib.import_module(CFG["config_module"])
-APEX, DOMAIN, EMAIL, SITE = config.APEX, config.DOMAIN, config.EMAIL, config.SITE
-# Internal paths follow the site's own URL form (Curaçao and Grenada drop the trailing slash).
+if CFG.get("shell_module"):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    shell = importlib.import_module(CFG["shell_module"])
+    config = importlib.import_module(CFG["config_module"])
+    APEX, DOMAIN, EMAIL, SITE = config.APEX, config.DOMAIN, config.EMAIL, config.SITE
+else:
+    shell = None
+    DOMAIN, EMAIL, SITE = CFG["domain"], CFG["email"], CFG["site_name"]
+    APEX = f"https://{DOMAIN}"
+# Internal paths follow the site's own URL form (e.g. Curaçao, Grenada, Nassau, Cozumel drop the trailing slash).
 TRAILING = CFG.get("trailing_slash", True)
 HUB = "/resort-day-passes/" if TRAILING else "/resort-day-passes"
 
 
 def site_path(p: str) -> str:
     return p if TRAILING or p == "/" else p.rstrip("/")
+
+
+def canonical_url(path: str) -> str:
+    return shell.canonical_url(path) if shell else f"{APEX}{site_path(path)}"
+
+
 if DOMAIN != CFG["domain"]:
-    raise SystemExit(f"site.json domain {CFG['domain']} != {DOMAIN} in {CFG['config_module']}")
+    raise SystemExit(f"site config domain {CFG['domain']} != {DOMAIN} in {CFG['config_module']}")
 
 TEST_BANNER = "TEST PREVIEW — no real booking or payment can be made."
 NOT_CONFIRMATION = (
-    "Paying is not a booking confirmation. We book your day pass with the resort after you pay. "
-    "Your booking is confirmed only when we email you the official resort voucher. "
+    "Paying is not a booking confirmation. After you pay we place the supplier reservation and email you "
+    "the official Resort for a Day voucher. Your booking is confirmed only when you have that voucher. "
     "Please do not go to the resort without it."
 )
 TBC = "To be confirmed with the resort."
+DETAILS_STILL = (
+    "Details still to be confirmed with the resort: opening hours, the full facility list beyond what the "
+    "supplier card already states, exclusions, and how any balance can be paid on site."
+)
 PAY_FULL = "You pay the full day-pass price online when you book. Nothing more is due at the resort for the day pass."
 PAY_DEPOSIT = (
     "You pay a deposit online when you book. The balance is paid in US dollars by you directly to the resort on the day. "
     "We do not charge this amount."
 )
 PAY_DEPOSIT_METHOD = "How the balance can be paid at the resort (cash or card) is to be confirmed with the resort."
+BOOKING_UNAVAILABLE = (
+    "Online booking is not yet available in this preview. {name} is not yet set up in our booking system, "
+    "so no payment can be taken on this page. When online booking opens, you will pay here and receive "
+    "the official resort voucher by email."
+)
+# Owner confirmation 2026-11-15 — supplier-wide (see content/resort-seo/policy/supplier-wide-policies.json).
+CANCEL_POLICY = (
+    "These Resort for a Day day passes are fully refundable up to 2 days before your cruise start date "
+    "(not the resort visit date). They are also fully refundable if your cruise ship is not able to dock "
+    "at this port during your cruise."
+)
+VOUCHER_POLICY = (
+    "After you pay, we book your day pass with Resort for a Day through our affiliate account and email you "
+    "the official supplier voucher. Please present that voucher at resort reception. Do not go to the resort "
+    "without it. We may also send a copy by SMS or WhatsApp when we can."
+)
+POLICY_OPS_NOTE = (
+    "Refund eligibility follows the supplier standard above. Automatic refunds are not switched on yet. "
+    "Voucher fulfilment is still manual. Exact cutoff time of day, timezone, and supporting evidence for "
+    "refunds remain open with operations."
+)
+
+
+def details_compact() -> bool:
+    """W2+ customer copy: one compact 'still to confirm' note instead of repeated TBC fields."""
+    return CFG.get("details_style") == "compact"
 
 # Stage 3 booking-form wording (owner-approved), reused unchanged on pages whose product is in the pinned snapshot.
 ACK_NOT_BOOKING = (
@@ -77,8 +128,9 @@ ACK_NOT_BOOKING = (
     "I receive the official resort voucher."
 )
 TERMS_UNVERIFIED_NOTE = (
-    "The resort's cancellation and check-in terms are not confirmed yet, so you are not asked to accept them. "
-    "Real bookings stay closed until they are confirmed and shown on this page."
+    "Supplier-wide cancellation and voucher wording are shown on this page. Exact refund cutoff time, "
+    "timezone and evidence rules are still open, and voucher fulfilment stays manual, so you are not asked "
+    "to accept checkout terms here. Real storefront bookings stay closed until those ops details are signed off."
 )
 
 FLAG_LABELS = {
@@ -88,6 +140,7 @@ FLAG_LABELS = {
     "SINGLE_RATE_ALL_GUESTS": "Single per-person rate for all guests; age policy not stated.",
     "MINIMUM_AGE_ON_CARD(18+)": "Minimum age 18 from card copy.",
     "MINIMUM_AGE_ON_CARD(16+)": "Minimum age 16 from card copy.",
+    "MINIMUM_AGE_ON_CARD(14+)": "Minimum age 14 from card copy.",
     "BALANCE_COLLECTOR_INFERRED_FROM_WORDING": "Balance collector and currency inferred from card wording ('Due on Arrival'; USD, medium confidence).",
     "PAYMENT_TERMS_PER_BAND": "Payment terms read per band from the price block.",
     "MULTI_DESTINATION_LISTING": "Listed for Falmouth and Montego Bay; no verified Falmouth-specific guidance.",
@@ -100,6 +153,10 @@ FLAG_LABELS = {
     "SLUG_ANOMALY_MIXED_CASE": "Supplier slug is mixed case (clean slug used).",
     "UNIT_CAPACITY_NOT_STATED": "Unit capacity not stated (per-unit price).",
     "PROPERTY_IS_BEACH_CLUB_NOT_HOTEL_PER_SLUG": "Property is a beach club (from name/slug), not a hotel.",
+    "FUTURE_SEASON_2027_CHECK_CURRENT_AVAILABILITY": "Rate is for 2027 travel only: check current availability before publication.",
+    "RATES_PUBLISHED_FOR_2027_ONLY": "Rates published for 2027 only.",
+    "PROPERTY_TYPE_UNCLEAR": "Property type unclear in the catalogue (described neutrally as a day venue).",
+    "CAPACITY_PER_UNIT_MISSING": "Capacity per unit missing.",
 }
 SKIP_FLAGS = {"AFFILIATE_LINK_MISSING", "VIATOR_ELIGIBILITY_UNKNOWN", "CURRENCY_FROM_STORE_RULE(USD)"}
 MISSING_SHORT = {
@@ -112,6 +169,7 @@ MISSING_SHORT = {
     "infant policy absent": "infants",
     "unit capacity not stated": "capacity",
 }
+MONTHS = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
 # ---------------------------------------------------------------- data
@@ -214,6 +272,29 @@ def is_sellable_record(m: dict) -> bool:
     return m["record_status"] == "active" and m["dev_test_eligible"] == "yes" and m["catalogue_category"] == "resort_day_pass" and not m["hold"]
 
 
+def season_windows(m: dict) -> list[tuple[str, str]]:
+    return re.findall(r"(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})", m.get("seasons", ""))
+
+
+def fmt_date(s: str) -> str:
+    y, mo, d = s.split("-")
+    return f"{int(d)} {MONTHS[int(mo)]} {y}"
+
+
+def season_sentence(windows: list[tuple[str, str]]) -> str:
+    return " ".join(f"Valid for visits from {fmt_date(a)} to {fmt_date(b)}." for a, b in windows)
+
+
+def season_short(windows: list[tuple[str, str]]) -> str:
+    out = []
+    for a, b in windows:
+        if a[:4] == b[:4] and a[5:] == "01-01" and b[5:] == "12-31":
+            out.append(f"{a[:4]} visits")
+        else:
+            out.append(f"visits {fmt_date(a)} to {fmt_date(b)}")
+    return "; ".join(out)
+
+
 # ---------------------------------------------------------------- copy helpers
 def policy(tag: str, text: str, cls: str = "") -> str:
     c = f' class="{cls}"' if cls else ""
@@ -232,6 +313,8 @@ def breadcrumb_html(items: list[tuple[str, str | None]]) -> str:
 
 
 def unit_word(row: dict) -> str:
+    if row.get("unit_label"):
+        return row["unit_label"]
     if row["band"] == "unit":
         return "per unit"
     if row["band"] == "adult" and row["option"] == "Adult / Child":
@@ -248,11 +331,25 @@ def describe_price(row: dict) -> str:
     )
 
 
-def age_text(m: dict) -> tuple[str, bool]:
+def age_text(m: dict, noun: str = "unit") -> tuple[str, bool]:
     """Customer wording for who can come, and whether it is fully factual (no 'to be confirmed')."""
     age = min_age(m)
     if age is not None:
         return f"This day pass is for guests aged {age} and over. Guests under {age} can't be booked.", True
+    if m["pricing_basis"] == "per_unit" and m["child_bookable"] != "no":
+        cap = m.get("capacity_max")
+        size = f" for up to {cap} guests" if cap else ""
+        return (
+            f"This is priced per {noun}{size}. The resort has not stated an age policy, so whether children and infants "
+            "can be among the guests is to be confirmed with the resort.",
+            False,
+        )
+    if m["child_bookable"] == "no" and "CHILD_PRICE_NOT_OBSERVED" in m["flags"]:
+        return (
+            "Only an adult rate is listed and the resort has not stated a child policy, so children can't be booked online yet. "
+            "Infants: to be confirmed with the resort.",
+            False,
+        )
     if m["child_bookable"] == "no":
         return (
             "The resort lists a child rate but has not said which ages it covers, so children can't be booked online yet. "
@@ -269,6 +366,15 @@ def age_text(m: dict) -> tuple[str, bool]:
 # ---------------------------------------------------------------- chrome (adapted from the Stage 3 generator)
 def resort_nav_html(groups: list[dict]) -> str:
     links = [("All resort day passes", HUB)] + [(g["display_name"], g["path"]) for g in groups]
+    if shell is None:
+        items = "".join(f'<a href="{escape(h)}">{escape(t)}</a>' for t, h in links)
+        return f"""<header class="rfad-site-header" data-rfad-nav>
+  <nav aria-label="Primary">
+    <a class="rfad-site-brand" href="/">{escape(SITE)}<span>Resort day passes</span></a>
+    <a href="/">Site home</a>{items}
+  </nav>
+</header>
+"""
     desktop = "".join(
         f'\n        <a href="{escape(h)}" class="text-gray-600 hover:text-ocean-600 transition-colors">{escape(t)}</a>' for t, h in links
     )
@@ -297,6 +403,27 @@ def resort_nav_html(groups: list[dict]) -> str:
 
 
 def resort_footer_html() -> str:
+    if shell is None:
+        return f"""<footer class="rfad-site-footer" data-rfad-footer>
+  <div class="rfad-site-footer__inner">
+    <div>
+      <a class="rfad-site-footer__brand" href="/">{escape(SITE)}</a>
+      <p>Resort day passes for cruise passengers calling at {escape(CFG['port_label'])}. You pay online when you book; your booking is confirmed only when we email you the official resort voucher.</p>
+      <p><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+    </div>
+    <div>
+      <h2>Resort day passes</h2>
+      <ul>
+        <li><a href="{HUB}">All resort day passes</a></li>
+        <li><a href="{site_path('/contact/')}">Contact</a></li>
+        <li><a href="{site_path('/privacy/')}">Privacy</a></li>
+        <li><a href="{site_path('/terms/')}">Terms</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="rfad-site-footer__legal">&copy; 2026 {escape(SITE)} · <a href="{APEX}/">{DOMAIN}</a> · {escape(TEST_BANNER)}</p>
+</footer>
+"""
     return f"""<footer class="bg-gray-900 text-gray-400 py-14" data-rfad-footer>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid sm:grid-cols-2 gap-10 mb-12">
@@ -323,8 +450,47 @@ def resort_footer_html() -> str:
 """
 
 
+def standalone_page(title: str, description: str, path: str, h1: str, lead: str, eyebrow: str,
+                    main: str, groups: list[dict], schema: list[dict]) -> str:
+    canonical = canonical_url(path)
+    graph = json.dumps({"@context": "https://schema.org", "@graph": schema}, indent=2, ensure_ascii=False)
+    return f"""<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{escape(title)}</title>
+  <meta name="description" content="{escape(description)}" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="{canonical}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="{canonical}" />
+  <meta property="og:title" content="{escape(title)}" />
+  <meta property="og:description" content="{escape(description)}" />
+  <meta property="og:site_name" content="{escape(SITE)}" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+{graph}
+  </script>
+  <link rel="stylesheet" href="/rfad-seo/chrome.css" />
+  <link rel="stylesheet" href="/rfad-seo/seo.css" />
+</head>
+<body>
+{resort_nav_html(groups)}<div class="rfad-hero">
+  <p class="rfad-hero__eyebrow">{escape(eyebrow)}</p>
+  <h1>{escape(h1)}</h1>
+  <p class="rfad-hero__lead">{escape(lead)}</p>
+</div>
+<main id="main-content">{main}</main>
+{resort_footer_html()}</body>
+</html>
+"""
+
+
 def assemble(title: str, description: str, path: str, page_id: str, h1: str, lead: str, eyebrow: str,
              main: str, groups: list[dict], schema: list[dict]) -> str:
+    if shell is None:
+        return standalone_page(title, description, path, h1, lead, eyebrow, main, groups, schema)
     hero = shell.hero_band(eyebrow=eyebrow, title_html=escape(h1), lead=escape(lead), image=None,
                            aria_label=h1, breadcrumb=None, css_only=True)
     og = "/images/__none__.jpg" if CFG.get("og_image_required") else None
@@ -352,14 +518,14 @@ def assemble(title: str, description: str, path: str, page_id: str, h1: str, lea
 
 
 def web_page(title: str, description: str, path: str) -> dict:
-    return {"@type": "WebPage", "name": title, "description": description, "url": shell.canonical_url(path), "inLanguage": "en-GB"}
+    return {"@type": "WebPage", "name": title, "description": description, "url": canonical_url(path), "inLanguage": "en-GB"}
 
 
 def breadcrumbs(items: list[tuple[str, str]]) -> dict:
     return {
         "@type": "BreadcrumbList",
         "itemListElement": [
-            {"@type": "ListItem", "position": i + 1, "name": n, "item": shell.canonical_url(p)} for i, (n, p) in enumerate(items)
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": canonical_url(p)} for i, (n, p) in enumerate(items)
         ],
     }
 
@@ -381,7 +547,7 @@ def faq_html(faqs: list[dict], heading: str) -> str:
         <summary>{escape(f['q'])}{flag}</summary>
         <p>{answer}</p>
       </details>""")
-    return f"""<section class="rfad-section" id="faq" aria-labelledby="faq-h">
+    return f"""<section class="rfad-section" id="faq" aria-labelledby="faq-h" data-rfad-shared>
       <h2 id="faq-h">{escape(heading)}</h2>
       {"".join(items)}
     </section>"""
@@ -408,7 +574,7 @@ def booking_form_html(p: dict) -> str:
     else:
         who, note = "Adults", "Children and infants can't be booked online for this resort yet."
     max_guests = min(10, p["max_guests_per_booking"])
-    return f"""<div class="booking-panel" data-rfad-booking-panel data-rfad-policy>
+    return f"""<div class="booking-panel" data-rfad-booking-panel>
       <form class="booking-form" id="rfad-booking-form" data-listing-id="{escape(p['listing_id'])}" data-payment-mode="{escape(p['payment_mode'])}" data-terms-verified="false" novalidate>
         <fieldset class="booking-fieldset">
           <legend>Date</legend>
@@ -453,20 +619,52 @@ def build_group(content: dict, master: dict, records: dict, snap: dict | None) -
     g = dict(content)
     g["path"] = f"/resort-day-passes/{content['group']}" + ("/" if TRAILING else "")
     g["recs"] = []
+    not_offered = content.get("not_offered", {})
     for lid in content["records"]:
         m = master[lid]
         rows, source = price_rows(lid, master, records, snap)
+        noun = content.get("unit_nouns", {}).get(lid, "unit")
+        if lid in content.get("unit_nouns", {}):
+            cap = m["capacity_max"]
+            for row in rows:
+                if row["band"] == "unit":
+                    row["unit_label"] = f"per {noun}" + (f" (up to {cap} guests)" if cap else "")
+        if lid in content.get("per_adult", []):
+            for row in rows:
+                if row["band"] == "adult":
+                    row["unit_label"] = "per adult"
+        blocked = lid in not_offered
         g["recs"].append({"id": lid, "m": m, "rows": rows, "source": source,
                           "label": content.get("section_labels", {}).get(lid, "Day pass"),
+                          "noun": noun,
+                          "note": content.get("option_notes", {}).get(lid),
+                          "seasons": season_windows(m),
                           "shown": m["record_status"] == "active",
-                          "sellable": is_sellable_record(m)})
+                          "blocked": blocked,
+                          "blocked_reason": not_offered.get(lid),
+                          "sellable": is_sellable_record(m) and not blocked})
     shown = [r for r in g["recs"] if r["shown"]]
     if not shown:
         raise SystemExit(f"{content['group']}: no active record; Option 1 gives no page until approval")
+    if not any(r["sellable"] for r in shown) and not_offered:
+        raise SystemExit(f"{content['group']}: every active option is blocked; no page until one is clear (tier C)")
     sellable_rows = [row for r in shown if r["sellable"] for row in r["rows"] if row["bookable"]]
     g["from_row"] = min(sellable_rows, key=lambda x: x["total"]) if sellable_rows else None
-    g["lead"] = next((r for r in shown if r["sellable"]), shown[0])
+    g["lead"] = next((r for r in shown if not r["blocked"]), shown[0])
     return g
+
+
+def priced_ids(recs: list[dict]) -> list[str]:
+    return [r["id"] for r in recs if r["shown"] and not r["blocked"]]
+
+
+def unpriced_ids(recs: list[dict]) -> list[str]:
+    return [r["id"] for r in recs if r["shown"] and r["blocked"]]
+
+
+def unpriced_attr(recs: list[dict]) -> str:
+    ids = unpriced_ids(recs)
+    return f' data-rfad-unpriced="{" ".join(ids)}"' if ids else ""
 
 
 def price_section(g: dict) -> str:
@@ -475,6 +673,11 @@ def price_section(g: dict) -> str:
         if not r["shown"]:
             continue
         head = f"<h3>{escape(r['label'])}</h3>" if len([x for x in g["recs"] if x["shown"]]) > 1 else ""
+        note = f'<p class="rfad-option-note">{escape(r["note"])}</p>' if r["note"] else ""
+        if r["blocked"]:
+            blocks.append(f"""<div class="rfad-option" data-rfad-option-unpriced>{head}{note}
+        <p><strong>Not offered online yet.</strong> {escape(r['blocked_reason'])} We show no price for this option.</p></div>""")
+            continue
         if not r["sellable"]:
             blocks.append(f"""<div class="rfad-option" data-rfad-option="{r['id']}">{head}
         <p><strong>Not offered online yet.</strong> {escape(TBC)} We show no price here because the listing does not say clearly whether it is charged per person or per package.</p></div>""")
@@ -483,6 +686,8 @@ def price_section(g: dict) -> str:
         for row in r["rows"]:
             if row["bookable"]:
                 guest = {"adult": "Adult" if row["option"] == "Adult / Child" else "Per person", "unit": "Per unit"}.get(row["band"], row["band"].title())
+                if row.get("unit_label"):
+                    guest = row["unit_label"][0].upper() + row["unit_label"][1:]
                 trs.append(
                     f"<tr><th scope=\"row\">{guest}</th><td>{money(row['total'])}</td><td>{money(row['online'])}</td>"
                     f"<td>{money(row['balance']) + ' (US dollars, paid to the resort)' if row['mode'] == 'deposit' else 'Nothing for the day pass'}</td></tr>"
@@ -490,10 +695,12 @@ def price_section(g: dict) -> str:
             else:
                 trs.append(f"<tr><th scope=\"row\">{escape(row['band'].title())}</th><td colspan=\"3\">Can't be booked online yet: the resort hasn't stated the age range for this rate.</td></tr>")
         mode = r["rows"][0]["mode"]
-        blocks.append(f"""<div class="rfad-option" data-rfad-option="{r['id']}">{head}
+        dates = season_sentence(r["seasons"]) if r["seasons"] else "no dated seasons are listed for this option."
+        dates = (". " + dates) if r["seasons"] else "; " + dates
+        blocks.append(f"""<div class="rfad-option" data-rfad-option="{r['id']}">{head}{note}
         <table class="rfad-table"><thead><tr><th scope="col">Guest</th><th scope="col">Total price</th><th scope="col">Paid online when you book</th><th scope="col">Paid at the resort</th></tr></thead>
         <tbody>{''.join(trs)}</tbody></table>
-        {policy("p", ("Full payment online." if mode == "full" else "Deposit online, balance at the resort.") + " Prices are in US dollars and are for a single visit; no dated seasons are listed for this option.", "rfad-note")}</div>""")
+        {policy("p", ("Full payment online." if mode == "full" else "Deposit online, balance at the resort.") + " Prices are in US dollars and are for a single visit" + dates, "rfad-note")}</div>""")
     return f"""<section class="rfad-section" aria-labelledby="prices-h"><h2 id="prices-h">Prices and options</h2>{''.join(blocks)}</section>"""
 
 
@@ -508,17 +715,37 @@ def product_faqs(g: dict) -> list[dict]:
         for row in r["rows"]:
             if row["bookable"]:
                 text = describe_price(row)
-                price_parts.append((label + text[0].lower() + text[1:] if label else text[0].upper() + text[1:]) + ".")
-    age, age_factual = age_text(g["lead"]["m"])
+                lead_in = text if text.startswith("US$") else text[0].lower() + text[1:]
+                price_parts.append((label + lead_in if label else text[0].upper() + text[1:]) + ".")
+    age, age_factual = age_text(g["lead"]["m"], g["lead"]["noun"])
     faqs = [
         {"q": f"How much is the {g['display_name']} day pass?", "a": " ".join(price_parts), "factual": True},
         {"q": f"Who can be booked online for {g['display_name']}?", "a": age, "factual": age_factual, "policy": True},
-        {"q": f"What does the {g['display_name']} pass cover?", "a": TBC, "factual": False},
-        {"q": f"When is {g['display_name']} open to day-pass guests?", "a": TBC, "factual": False},
-        {"q": f"How do I get from the cruise pier to {g['display_name']}?", "a": TBC, "factual": False},
-        {"q": f"Can I cancel my {g['display_name']} day pass if my ship's plans change?", "a": TBC, "factual": False},
-        {"q": "Is my payment a booking confirmation?", "a": NOT_CONFIRMATION, "factual": True, "policy": True},
     ]
+    if details_compact():
+        faqs.append(
+            {
+                "q": f"Are hours and the full facility list listed for {g['display_name']}?",
+                "a": DETAILS_STILL,
+                "factual": False,
+                "policy": True,
+            }
+        )
+    else:
+        faqs += [
+            {"q": f"What does the {g['display_name']} pass cover?", "a": TBC, "factual": False},
+            {"q": f"When is {g['display_name']} open to day-pass guests?", "a": TBC, "factual": False},
+            {"q": f"How do I get from the cruise pier to {g['display_name']}?", "a": TBC, "factual": False},
+        ]
+    faqs.append(
+        {
+            "q": f"Can I cancel my {g['display_name']} day pass if my ship's plans change?",
+            "a": CANCEL_POLICY,
+            "factual": True,
+            "policy": True,
+        }
+    )
+    faqs.append({"q": "Is my payment a booking confirmation?", "a": NOT_CONFIRMATION, "factual": True, "policy": True})
     return faqs + [dict(f) for f in g.get("faq_extra", [])]
 
 
@@ -526,11 +753,20 @@ def reviewer_rows_for(g: dict, extra: list[str]) -> list[str]:
     out = []
     for r in g["recs"]:
         m = r["m"]
-        status = "DRAFT pending owner approval — hidden from this page" if not r["shown"] else m["record_status"]
+        if not r["shown"]:
+            status = "DRAFT pending owner approval — hidden from this page"
+        elif r["blocked"]:
+            status = "active but BLOCKED by record data (rollout plan) — shown as 'not offered online yet', no price"
+        else:
+            status = m["record_status"]
         bits = [
             f"<strong>{r['id']}</strong> {escape(m['product_name'])} — {escape(status)}; dev/test eligible: {m['dev_test_eligible']}; publication_ready: {m['publication_ready']}",
             f"Price source: {escape(r['source'])}",
         ]
+        if r["seasons"]:
+            bits.append(f"Season (catalogue): {escape(m['seasons'])}")
+        if m["weekday_weekend_restriction"]:
+            bits.append(f"Weekday/weekend rule (catalogue): {escape(m['weekday_weekend_restriction'])}")
         if m["pricing_missing"]:
             bits.append(f"Pricing missing: {escape(m['pricing_missing'])}")
         if m["publication_missing"]:
@@ -556,33 +792,53 @@ def product_page(g: dict, groups: list[dict], snap: dict | None) -> str:
     path = g["path"]
     faqs = product_faqs(g)
     lead = g["lead"]
-    age, _ = age_text(lead["m"])
+    age, _ = age_text(lead["m"], lead["noun"])
     mode_rows = [row for r in g["recs"] if r["shown"] and r["sellable"] for row in r["rows"] if row["bookable"]]
     modes = {row["mode"] for row in mode_rows}
     pay_blocks = []
     if "full" in modes:
         pay_blocks.append(policy("p", PAY_FULL))
     if "deposit" in modes:
-        pay_blocks += [policy("p", PAY_DEPOSIT), policy("p", PAY_DEPOSIT_METHOD, "rfad-muted")]
+        pay_blocks.append(policy("p", PAY_DEPOSIT))
+        if not details_compact():
+            pay_blocks.append(policy("p", PAY_DEPOSIT_METHOD, "rfad-muted"))
     glance = [
         ("Port", escape(", ".join(CFG.get("ports_listed", {}).get(g["group"], [port])))),
         ("From", escape(describe_price(g["from_row"])) if g["from_row"] else "Not offered online yet"),
-        ("Who can book online", escape(age)),
-        ("Opening hours", escape(TBC)),
-        ("What's covered", escape(TBC)),
-        ("Getting there from the ship", escape(TBC)),
     ]
-    dl = "".join(f"<div><dt>{k}</dt><dd>{v if k in ('Port', 'From') else f'<span data-rfad-policy>{v}</span>'}</dd></div>" for k, v in glance)
+    dated = [r for r in g["recs"] if r["shown"] and r["sellable"] and r["seasons"]]
+    if dated:
+        multi = len([r for r in g["recs"] if r["shown"]]) > 1
+        glance.append(("Valid dates", escape(" ".join((f"{r['label']}: " if multi else "") + season_sentence(r["seasons"]) for r in dated))))
+    glance.append(("Who can book online", escape(age)))
+    if details_compact():
+        glance.append(("Other details", escape(DETAILS_STILL)))
+    else:
+        glance += [
+            ("Opening hours", escape(TBC)),
+            ("What's covered", escape(TBC)),
+            ("Getting there from the ship", escape(TBC)),
+        ]
+    factual_glance = {"Port", "From", "Valid dates"}
+    dl = "".join(
+        f"<div><dt>{k}</dt><dd>{v if k in factual_glance else f'<span data-rfad-policy>{v}</span>'}</dd></div>"
+        for k, v in glance
+    )
     siblings = [(o["path"], f"{o['display_name']} day pass") for o in groups if o["group"] != g["group"]]
     links = [(HUB, f"All {port} resort day passes")] + siblings + [tuple(x) for x in CFG["tour_links"]] + [
         (CFG["hub_guide_url"], "Caribbean resort day passes by port")]
     pinned = snap is not None and any(p["listing_id"] == lead["id"] for p in snap["products"]) and CFG.get("booking_panel")
     if pinned:
         sp = next(p for p in snap["products"] if p["listing_id"] == lead["id"])
-        booking = f"""<section class="rfad-section" aria-labelledby="book-h"><h2 id="book-h">Book (test mode)</h2>
+        booking = f"""<section class="rfad-section" aria-labelledby="book-h" data-rfad-shared><h2 id="book-h">Book (test mode)</h2>
       <p data-rfad-policy>Choose your date and number of guests to see the exact amount for your group. After a quote, Pay online (test mode) opens a local Stripe stub — no real payment is taken.</p>
       {booking_form_html(sp)}</section>"""
         booking_note = f"Booking panel: Stage 3 form, test mode, local Worker only (localhost:8796); product {lead['id']} is in the pinned snapshot."
+    elif CFG.get("booking_state") == "unavailable_in_preview":
+        booking = f"""<section class="rfad-section" aria-labelledby="book-h"><h2 id="book-h">Booking</h2>
+      {policy("p", BOOKING_UNAVAILABLE.format(name=g['display_name']), "rfad-booking-off")}</section>"""
+        booking = booking.replace('class="rfad-booking-off" data-rfad-policy', 'class="rfad-booking-off" data-rfad-policy data-rfad-booking-unavailable', 1)
+        booking_note = "Booking panel: NOT shown — product is not in the resort Worker's pinned snapshot or storefront registry; the page shows the 'online booking not yet available in this preview' state (no technical change made)."
     else:
         booking = f"""<section class="rfad-section" aria-labelledby="book-h"><h2 id="book-h">Booking</h2>
       <p>Online booking for {escape(g['display_name'])} isn't open yet. When it opens, you will pay through this page and receive the official resort voucher by email.</p></section>"""
@@ -591,15 +847,25 @@ def product_page(g: dict, groups: list[dict], snap: dict | None) -> str:
     extra = [
         booking_note,
         "FAQ answers marked TBC (excluded from FAQPage schema): " + escape("; ".join(tbc_faqs)),
-        f"Canonical (future): {escape(shell.canonical_url(path))} — owner site {DOMAIN}. noindex,nofollow; not in sitemap; not linked from live pages.",
+        f"Canonical (future): {escape(canonical_url(path))} — owner site {DOMAIN}. noindex,nofollow; not in sitemap; not linked from live pages.",
         f"Central copy: content/resort-seo/products/{g['group']}.json (sha256 {g['content_sha'][:12]}…).",
     ]
+    extra += [escape(n) for n in g.get("reviewer_notes", [])]
     if g["group"] in CFG.get("falmouth_link_only", []):
         extra.append("Falmouth links only (owner decision 1): neutral link proposed as P-change; no Falmouth guidance on this page.")
     intro = "".join(f"<p>{escape(p)}</p>" for p in g["intro"])
     planning = "".join(f"<p>{escape(p)}</p>" for p in g["planning"])
+    stated = g.get("supplier_stated") or []
+    stated_html = ""
+    if stated:
+        lis = "".join(f"<li>{escape(s)}</li>" for s in stated)
+        stated_html = f"""<section class="rfad-section" aria-labelledby="stated-h" data-rfad-supplier-fact data-rfad-shared>
+    <h2 id="stated-h">What the supplier card lists</h2>
+    <p data-rfad-policy>These points come from the saved Resort for a Day destination listing card. They are not a full brochure.</p>
+    <ul class="rfad-stated">{lis}</ul>
+  </section>"""
     main = f"""
-<div class="rfad-main" data-rfad-page="product" data-rfad-site="{CFG['site_key']}" data-rfad-records="{' '.join(r['id'] for r in g['recs'] if r['shown'])}">
+<div class="rfad-main" data-rfad-page="product" data-rfad-site="{CFG['site_key']}" data-rfad-records="{' '.join(priced_ids(g['recs']))}"{unpriced_attr(g['recs'])}>
   {banner_html()}
   {breadcrumb_html([('Home', '/'), ('Resort day passes', HUB), (g['display_name'], None)])}
   <section class="rfad-section rfad-intro">{intro}</section>
@@ -609,10 +875,21 @@ def product_page(g: dict, groups: list[dict], snap: dict | None) -> str:
     {''.join(pay_blocks)}
     {policy('p', NOT_CONFIRMATION, 'rfad-not-confirmation')}
   </section>
-  <section class="rfad-section" aria-labelledby="age-h"><h2 id="age-h">Age rules</h2>{policy("p", age)}</section>
-  <section class="rfad-section" aria-labelledby="inc-h"><h2 id="inc-h">What the pass covers</h2>
-    {policy("p", TBC + " We only list facilities and inclusions after the resort has sent them to us, so this section is deliberately empty for now.")}
+  <section class="rfad-section" aria-labelledby="cancel-h"><h2 id="cancel-h">Cancellation and missed port</h2>
+    {policy("p", CANCEL_POLICY)}
+    {policy("p", POLICY_OPS_NOTE, "rfad-muted")}
   </section>
+  <section class="rfad-section" aria-labelledby="voucher-h"><h2 id="voucher-h">Official voucher</h2>
+    {policy("p", VOUCHER_POLICY)}
+  </section>
+  <section class="rfad-section" aria-labelledby="age-h"><h2 id="age-h">Age rules</h2>{policy("p", age)}</section>
+  {stated_html}
+  {"" if details_compact() or stated else f'''<section class="rfad-section" aria-labelledby="inc-h"><h2 id="inc-h">What the pass covers</h2>
+    {policy("p", TBC + " We only list facilities and inclusions after the resort has sent them to us, so this section is deliberately empty for now.")}
+  </section>'''}
+  {f'''<section class="rfad-section" aria-labelledby="tbc-h"><h2 id="tbc-h">Details still to be confirmed</h2>
+    {policy("p", DETAILS_STILL)}
+  </section>''' if details_compact() else ""}
   <section class="rfad-section" aria-labelledby="plan-h"><h2 id="plan-h">Planning your cruise day</h2>{planning}</section>
   {booking}
   {faq_html(faqs, f"{g['display_name']} day pass: questions")}
@@ -647,15 +924,19 @@ def collection_page(site: dict, groups: list[dict]) -> str:
         for r in g["recs"]:
             if not r["shown"]:
                 continue
-            age, _ = age_text(r["m"])
+            age, _ = age_text(r["m"], r["noun"])
             label = g["display_name"] + (f" — {r['label']}" if len([x for x in g["recs"] if x["shown"]]) > 1 else "")
+            if r["blocked"]:
+                rows.append(f"<tr><th scope=\"row\"><a href=\"{g['path']}\">{escape(label)}</a></th><td>{escape(r['label'])}</td><td colspan=\"3\">Not offered online yet</td><td>{escape(age)}</td><td>{escape(short_missing(g))}</td></tr>")
+                continue
             if not r["sellable"]:
                 rows.append(f"<tr><th scope=\"row\"><a href=\"{g['path']}\">{escape(label)}</a></th><td>Package (price basis unresolved)</td><td colspan=\"3\">Not offered online yet</td><td>{escape(age)}</td><td>{escape(short_missing(g))}</td></tr>")
                 continue
             row = min((x for x in r["rows"] if x["bookable"]), key=lambda x: x["total"])
             kind = "Day pass" if r["label"] == "Day pass" else r["label"]
+            when = f"; {season_short(r['seasons'])}" if r["seasons"] else ""
             rows.append(
-                f"<tr><th scope=\"row\"><a href=\"{g['path']}\">{escape(label)}</a></th><td>{escape(kind)} ({unit_word(row)})</td>"
+                f"<tr><th scope=\"row\"><a href=\"{g['path']}\">{escape(label)}</a></th><td>{escape(kind)} ({unit_word(row)}{escape(when)})</td>"
                 f"<td>{'Full payment online' if row['mode'] == 'full' else 'Deposit online, balance at the resort'}</td>"
                 f"<td>{money(row['total'])}</td><td>{money(row['online'])}</td>"
                 f"<td>{escape(age)}</td><td>{escape(short_missing(g))}</td></tr>"
@@ -680,28 +961,49 @@ def collection_page(site: dict, groups: list[dict]) -> str:
     age_lines = []
     age_factual = True
     for g in groups:
-        a, f = age_text(g["lead"]["m"])
+        a, f = age_text(g["lead"]["m"], g["lead"]["noun"])
         age_factual &= f
         age_lines.append(f"{g['display_name']}: {a}")
     faqs = [
         {"q": f"How do I pay for a {port} resort day pass?", "a": " ".join(pay_lines), "factual": True},
         {"q": "Can children use these passes?", "a": " ".join(age_lines), "factual": age_factual},
+        {
+            "q": "What if my ship misses the port or I need to cancel?",
+            "a": CANCEL_POLICY,
+            "factual": True,
+            "policy": True,
+        },
         {"q": "Is my payment a booking confirmation?", "a": NOT_CONFIRMATION, "factual": True, "policy": True},
-        {"q": "Are opening hours and facilities listed?", "a": TBC, "factual": False},
-    ] + [dict(f) for f in site.get("faq_extra", [])]
+    ]
+    if details_compact():
+        faqs.append(
+            {
+                "q": "Are opening hours and facilities listed yet?",
+                "a": DETAILS_STILL,
+                "factual": False,
+                "policy": True,
+            }
+        )
+    else:
+        faqs.append({"q": "Are opening hours and facilities listed?", "a": TBC, "factual": False})
+    faqs += [dict(f) for f in site.get("faq_extra", [])]
     intro = "".join(f"<p>{escape(p)}</p>" for p in site["intro"])
     planning = "".join(f"<p>{escape(p)}</p>" for p in site["planning"])
     links = [(g["path"], f"{g['display_name']} day pass") for g in groups] + [tuple(x) for x in CFG["tour_links"]] + [
         (CFG["hub_guide_url"], "Caribbean resort day passes by port")]
+    all_recs = [r for g in groups for r in g["recs"]]
     extra = [
-        f"Records on this page: {escape(', '.join(r['id'] for g in groups for r in g['recs'] if r['shown']))}; hidden drafts: {escape(', '.join(r['id'] for g in groups for r in g['recs'] if not r['shown']) or 'none')}.",
-        "Prices: " + escape("; ".join(sorted({r['source'] for g in groups for r in g['recs'] if r['shown']}))),
+        f"Records on this page: {escape(', '.join(priced_ids(all_recs)))}; "
+        + (f"shown without price (blocked): {escape(', '.join(unpriced_ids(all_recs)))}; " if unpriced_ids(all_recs) else "")
+        + f"hidden drafts: {escape(', '.join(r['id'] for r in all_recs if not r['shown']) or 'none')}.",
+        "Prices: " + escape("; ".join(sorted({r['source'] for r in all_recs if r['shown']}))),
         "FAQ answers marked TBC are excluded from FAQPage schema.",
-        f"Canonical (future): {escape(shell.canonical_url(HUB))}. noindex,nofollow; not in sitemap; not linked from live pages (see P-changes in the report).",
+        f"Canonical (future): {escape(canonical_url(HUB))}. noindex,nofollow; not in sitemap; not linked from live pages (see P-changes in the report).",
         f"Central copy: content/resort-seo/sites/{CFG['site_key']}.json (sha256 {site['content_sha'][:12]}…).",
     ]
+    extra += [escape(n) for n in site.get("reviewer_notes", [])]
     main = f"""
-<div class="rfad-main" data-rfad-page="collection" data-rfad-site="{CFG['site_key']}" data-rfad-records="{' '.join(r['id'] for g in groups for r in g['recs'] if r['shown'])}">
+<div class="rfad-main" data-rfad-page="collection" data-rfad-site="{CFG['site_key']}" data-rfad-records="{' '.join(priced_ids(all_recs))}"{unpriced_attr(all_recs)}>
   {banner_html()}
   {breadcrumb_html([('Home', '/'), ('Resort day passes', None)])}
   <section class="rfad-section rfad-intro">{intro}</section>
@@ -710,6 +1012,11 @@ def collection_page(site: dict, groups: list[dict]) -> str:
   <section class="rfad-section" aria-labelledby="cards-h"><h2 id="cards-h">Resort day pass pages</h2><ul class="rfad-cards">{cards}</ul></section>
   <section class="rfad-section" aria-labelledby="how-h"><h2 id="how-h">How booking works</h2>
     {policy('p', NOT_CONFIRMATION, 'rfad-not-confirmation')}
+    {policy('p', VOUCHER_POLICY)}
+  </section>
+  <section class="rfad-section" aria-labelledby="cancel-h"><h2 id="cancel-h">Cancellation and missed port</h2>
+    {policy("p", CANCEL_POLICY)}
+    {policy("p", POLICY_OPS_NOTE, "rfad-muted")}
   </section>
   <section class="rfad-section" aria-labelledby="plan-h"><h2 id="plan-h">Planning around your ship</h2>{planning}</section>
   {faq_html(faqs, f"{port} resort day passes: questions")}
@@ -722,46 +1029,9 @@ def collection_page(site: dict, groups: list[dict]) -> str:
                     f"Resort day passes · {port} · test preview", main, groups, schema)
 
 
-
-def booked_page_html() -> str:
-    """Minimal local booked page: payment received, not confirmed. Served after the Stripe stub."""
-    title = f"Payment received — test preview | {SITE}"
-    desc = "Test preview. Payment received; your booking is not yet confirmed."
-    path = "/resort-day-passes/booked/"
-    canon = shell.canonical_url(path) if CFG.get("trailing_slash", True) else f"https://{DOMAIN}/resort-day-passes/booked"
-    if not CFG.get("trailing_slash", True) and canon.endswith("/"):
-        canon = canon.rstrip("/")
-    # Prefer shell helpers when available
-    try:
-        canon = shell.canonical_url("/resort-day-passes/booked/")
-    except Exception:
-        pass
-    main = f"""
-<div class="rfad-main" data-rfad-booked data-rfad-page="booked" data-rfad-site="{CFG['site_key']}">
-  {banner_html()}
-  {breadcrumb_html([('Home', '/'), ('Resort day passes', '/resort-day-passes/' if CFG.get('trailing_slash', True) else '/resort-day-passes'), ('Payment received', None)])}
-  <section class="rfad-section">
-    <h2>Payment received — your booking is not yet confirmed</h2>
-    <p data-rfad-policy>We are now booking your day pass with the resort. Paying is not a booking confirmation. Your booking is confirmed only when we email you the official resort voucher. Please do not go to the resort without it.</p>
-    <p><strong>Reference:</strong> <span id="rfad-booked-ref"></span></p>
-    <p class="rfad-muted" data-rfad-policy><strong>TEST MODE: no real booking or payment was made.</strong></p>
-    <p><a href="/resort-day-passes/">Back to resort day passes</a></p>
-  </section>
-</div>
-<script>
-(function () {{
-  var ref = new URLSearchParams(location.search).get("ref") || "(missing)";
-  var el = document.getElementById("rfad-booked-ref");
-  if (el) el.textContent = ref;
-}})();
-</script>
-"""
-    schema = [web_page(title, desc, path), breadcrumbs([("Home", "/"), ("Resort day passes", "/resort-day-passes/"), ("Payment received", path)])]
-    return assemble(title, desc, path, "resort-booked", "Payment received — your booking is not yet confirmed",
-                    "Test preview. No real payment was taken.", "Resort day pass · test preview", main, [], schema)
-
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--config", type=Path, default=HERE / "site.json")
     ap.add_argument("--out", type=Path, default=Path(CFG["out_dir"]).expanduser())
     args = ap.parse_args()
     out: Path = args.out.resolve()
@@ -787,7 +1057,6 @@ def main() -> None:
     if root.exists():
         shutil.rmtree(root)
     pages = {HUB: collection_page(site, groups)}
-    pages["/resort-day-passes/booked/"] = booked_page_html()
     for g in groups:
         pages[g["path"]] = product_page(g, groups, snap)
     for path, html in pages.items():

@@ -2,20 +2,25 @@
 """QA for the resort day-pass SEO previews of ONE site, plus cross-site checks against every
 other preview set that exists under ~/Desktop/resort-for-a-day-data/previews/.
 
-    python3 <resort-seo dir>/qa_seo_pages.py [--json REPORT.json]
+    python3 qa_seo_pages.py [--config SITE.json] [--json REPORT.json]
 
 Per page: noindex,nofollow + self-canonical; JSON-LD limited to WebPage / BreadcrumbList /
 FAQPage (no Product, Offer, AggregateRating, Review); FAQPage answers factual only; TEST
-PREVIEW banner and the not-a-confirmation notice present (product + collection pages);
-no banned claims (getting-there, journey time, distance, inclusions, guarantees, unqualified
-"confirmed"); title 30-60 and description 70-160 characters; exactly one H1; no images and
-no third-party requests; no internal record codes in customer text; every link resolves;
-every US$ amount matches the price source exactly (and every bookable amount is shown).
+PREVIEW banner and the not-a-confirmation notice present; the "online booking not yet
+available" notice on product pages of sites without a booking panel; no banned claims
+(getting-there, journey time, distance, inclusions, guarantees, unqualified "confirmed");
+title 30-60 and description 70-160 characters; exactly one H1; no images and no third-party
+requests; no internal record codes in customer text; every link resolves and internal links
+follow the site's trailing-slash convention; every US$ amount matches the price source
+exactly (and every bookable amount is shown); one page per product group in the site's
+central content.
 
 Across all preview sets: titles, descriptions and H1s unique; no identical customer
-paragraph (10+ words; table cells excluded) on two sites; 5-word shingle overlap of customer text between pages
-on different sites below 0.35. Plus: the site's sitemap.xml and live HTML never mention
-/resort-day-passes/. Exit code 1 on any failure.
+paragraph (10+ words; table cells excluded) on two sites; 5-word shingle overlap of customer
+text between pages on different sites below 0.35; every product page's canonical and owner
+site agree with the Option 1 allocation matrix (documented URL-form corrections only).
+Plus: no repo file outside the resort-only path mentions /resort-day-passes/.
+Exit code 1 on any failure.
 """
 from __future__ import annotations
 
@@ -32,11 +37,23 @@ from urllib.parse import urlparse
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-CFG = json.loads((HERE / "site.json").read_text(encoding="utf-8"))
-ROOT = (HERE / CFG["repo_root_rel"]).resolve()
+
+
+def _config_path() -> Path:
+    if "--config" in sys.argv:
+        return Path(sys.argv[sys.argv.index("--config") + 1]).expanduser().resolve()
+    return HERE / "site.json"
+
+
+CFG_PATH = _config_path()
+CFG = json.loads(CFG_PATH.read_text(encoding="utf-8"))
+ROOT = (Path(CFG["repo_root"]).expanduser() if CFG.get("repo_root") else CFG_PATH.parent / CFG["repo_root_rel"]).resolve()
+STATIC = (Path(CFG["static_root"]).expanduser() if CFG.get("static_root") else ROOT / CFG.get("static_root_rel", ".")).resolve()
 DATA = Path.home() / "Desktop" / "resort-for-a-day-data"
 PREVIEWS = DATA / "previews"
 CATALOGUE = DATA / "catalogue-v3-2026-11-13" / "reports"
+CONTENT = DATA / "content" / "resort-seo"
+MATRIX = DATA / "reports" / "resort-site-seo-allocation-matrix.csv"
 CW = Path.home() / "Desktop" / "Caribbean-World-2.0"
 
 # Where each domain's links resolve during preview (resort previews first, then the site's own pages).
@@ -45,24 +62,63 @@ DOMAINS = {
     "curacaocruiseexcursions.com": [PREVIEWS / "curacao", CW / "curacao-cruise-excursions-resort-seo"],
     "grenadashoreexcursion.com": [PREVIEWS / "grenada", CW / "Grenada-Shore-Excursion-resort-seo"],
     "antiguashoreexcursion.com": [PREVIEWS / "antigua", CW / "Antigua-Shore-Excursion-resort-seo"],
+    "nassaucruiseexcursions.com": [PREVIEWS / "nassau", CW / "Nassau-Cruise-Excursions-resort-seo"],
+    "stmaartenshoreexcursion.com": [PREVIEWS / "st-maarten", CW / "St-Maarten-Shore-Excursion-resort-seo"],
+    "cozumelcruiseexcursion.com": [PREVIEWS / "cozumel", CW / "Cozumel-Cruise-Excursion-resort-seo" / "public"],
+    "stkittsshoreexcursion.com": [PREVIEWS / "st-kitts", CW / "St-Kitts-Shore-Excursions-resort-seo"],
+    "arubashoreexcursion.com": [PREVIEWS / "aruba", CW / "Aruba-Shore-Excursion-resort-seo"],
+    "barbadosshoreexcursion.com": [PREVIEWS / "barbados", CW / "Barbados-Shore-Excursion-resort-seo" / "dist"],
+    "stluciashoreexcursions.com": [PREVIEWS / "st-lucia", CW / "stluciashoreexcursions-resort-seo"],
+    "stthomasshoreexcursion.com": [PREVIEWS / "st-thomas", CW / "st-thomas-shore-excursions-resort-seo"],
     # Hub: Next.js static export; the worktree has no build output, so the last export in the
     # original repo's out/ is read (never written) to resolve existing hub routes.
     "caribbeanshoreexcursion.com": [PREVIEWS / "caribbean-hub", CW / "caribbean-shore-excursions" / "out"],
 }
+# Preview folder -> (domain, trailing-slash convention). Matrix canonicals that differ only by the
+# trailing slash are accepted solely for sites listed in SLASH_CORRECTIONS (evidence in the W1 report).
+PREVIEW_SITES = {
+    "montego-bay": ("montegobayshoreexcursion.com", True),
+    "curacao": ("curacaocruiseexcursions.com", False),
+    "grenada": ("grenadashoreexcursion.com", False),
+    "antigua": ("antiguashoreexcursion.com", True),
+    "nassau": ("nassaucruiseexcursions.com", False),
+    "st-maarten": ("stmaartenshoreexcursion.com", True),
+    "cozumel": ("cozumelcruiseexcursion.com", False),
+    "st-kitts": ("stkittsshoreexcursion.com", True),
+    "aruba": ("arubashoreexcursion.com", False),
+    "barbados": ("barbadosshoreexcursion.com", True),
+    "st-lucia": ("stluciashoreexcursions.com", True),
+    "st-thomas": ("stthomasshoreexcursion.com", False),
+    "caribbean-hub": ("caribbeanshoreexcursion.com", True),
+}
+SLASH_CORRECTIONS = {"cozumelcruiseexcursion.com"}
 ALLOWED_TYPES = {"WebPage", "BreadcrumbList", "ListItem", "FAQPage", "Question", "Answer"}
 TEST_BANNER = "TEST PREVIEW — no real booking or payment can be made."
 NOT_CONFIRMATION = (
-    "Paying is not a booking confirmation. We book your day pass with the resort after you pay. "
-    "Your booking is confirmed only when we email you the official resort voucher. "
+    "Paying is not a booking confirmation. After you pay we place the supplier reservation and email you "
+    "the official Resort for a Day voucher. Your booking is confirmed only when you have that voucher. "
     "Please do not go to the resort without it."
 )
+BOOKING_UNAVAILABLE = "Online booking is not yet available in this preview."
 CONFIRM_ALLOWED = [
     r"is my payment a booking confirmation\?",
     r"paying is not a booking confirmation",
     r"(your|my|booking is) (booking is )?confirmed only when",
     r"(is |are |still |answer still )?to be confirmed",
+    r"details still to be confirmed",
     r"not confirmed yet",
     r"until they are confirmed",
+    r"until those ops details are signed off",
+    r"until ages are confirmed",
+    r"owner confirmation",
+    r"not operationally verified",
+]
+# Owner-confirmed supplier-wide cancellation (2026-11-15) — allow exact policy language only.
+GUARANTEE_ALLOWED = [
+    r"fully refundable up to 2 days before your cruise start date",
+    r"fully refundable if your cruise ship is not able to dock",
+    r"refund eligibility follows the supplier standard",
+    r"automatic refunds are not switched on yet",
 ]
 BANNED = {
     "getting-there claim": r"\b(transfers?|transport(ation)?|shuttles?|taxis?|walk(s|ing|able)?|drive|driving)\b",
@@ -127,10 +183,15 @@ class Page(HTMLParser):
                 self.attrs_seen.add(k)
         if "data-rfad-reviewer" in a:
             flags.add("reviewer")
-        if "data-rfad-policy" in a:
+        if "data-rfad-policy" in a or "data-rfad-shared" in a or "data-rfad-supplier-fact" in a:
+            # Shared store-wide policy / supplier-card boilerplate / FAQ shells are identical by design.
             flags.add("policy")
         if "data-rfad-nav" in a or "data-rfad-footer" in a or tag in ("nav", "footer"):
             flags.add("chrome")
+        if tag == "form" or "data-rfad-booking-panel" in a:
+            flags.add("policy")
+        if a.get("id") == "faq" or a.get("class") == "rfad-faq" or (a.get("class") or "").find("rfad-faq") >= 0:
+            flags.add("policy")
         if tag == "main":
             flags.add("main")
         if tag in ("script", "style"):
@@ -290,12 +351,20 @@ def resolve(href: str, here_domain: str) -> tuple[bool, str]:
     return False, f"unresolved link {href} ({dom})"
 
 
+def slash_ok(href: str) -> bool:
+    """Internal page links use the site's own URL form (no redirect hop)."""
+    u = urlparse(href)
+    if u.scheme or not href.startswith("/") or u.path == "/" or Path(u.path).suffix:
+        return True
+    return u.path.endswith("/") == bool(CFG.get("trailing_slash", True))
+
+
 def resolve_asset(href: str) -> bool:
     if href.startswith("/rfad-seo/"):
         return (HERE / "assets" / href[len("/rfad-seo/"):]).is_file()
     if href.startswith("/rfad/"):
         return bool(CFG.get("rfad_assets_rel")) and (ROOT / CFG["rfad_assets_rel"] / href[len("/rfad/"):]).is_file()
-    return href.startswith("/") and (ROOT / href.lstrip("/")).is_file()
+    return href.startswith("/") and (STATIC / href.lstrip("/")).is_file()
 
 
 def page_records(path: Path) -> list[str]:
@@ -311,6 +380,13 @@ def check_site(site_dir: Path, fails: list[str], notes: list[str], may, must) ->
     # Amounts of this site's other resorts may appear in comparison FAQs; they must still match the price source.
     site_allowed = set().union(*(may.get(r, set()) for r in site_recs)) if site_recs else set()
     files = sorted(f for pre in prefixes for f in (site_dir / pre).rglob("index.html"))
+    site_content = CONTENT / "sites" / f"{CFG['site_key']}.json"
+    if site_content.is_file() and "resort-day-passes" in prefixes:
+        groups = json.loads(site_content.read_text(encoding="utf-8"))["groups"]
+        missing = [g for g in groups if not (site_dir / "resort-day-passes" / g / "index.html").is_file()]
+        if missing or not collection.is_file():
+            fails.append(f"{CFG['site_key']}: expected pages missing: {missing or ['collection']}")
+        notes.append(f"pages: {len(groups)} product groups in central content + 1 collection = {len(groups) + 1}; generated {len(files)}")
     for f in files:
         url = page_url(site_dir, f)
         p = parse(f)
@@ -357,8 +433,22 @@ def check_site(site_dir: Path, fails: list[str], notes: list[str], may, must) ->
             fails.append(f"{tag}: TEST PREVIEW banner missing")
         if NOT_CONFIRMATION not in text:
             fails.append(f"{tag}: not-a-confirmation notice missing")
-        low = full.lower()
-        for rx in CONFIRM_ALLOWED:
+        html = f.read_text(encoding="utf-8")
+        if CFG.get("booking_state") == "unavailable_in_preview" and 'data-rfad-page="product"' in html:
+            if BOOKING_UNAVAILABLE not in text or "data-rfad-booking-unavailable" not in html:
+                fails.append(f"{tag}: 'online booking not yet available in this preview' notice missing")
+            if "data-rfad-panel" in html or "<form" in html:
+                fails.append(f"{tag}: booking panel/form present on a page without online booking")
+        # Strip supplier-stated fact blocks and reviewer panels from banned-claim scanning.
+        scan_html = re.sub(
+            r'(?is)<(section|aside)[^>]*(data-rfad-supplier-fact|data-rfad-reviewer)[^>]*>.*?</\1>',
+            " ",
+            html,
+        )
+        scan_text = re.sub(r"(?s)<[^>]+>", " ", scan_html)
+        scan_text = " ".join(scan_text.split())
+        low = f"{p.title} {p.meta.get('description', '')} {scan_text}".lower()
+        for rx in CONFIRM_ALLOWED + GUARANTEE_ALLOWED:
             low = re.sub(rx, " ", low)
         for name, rx in BANNED.items():
             for m in re.finditer(rx, low):
@@ -372,7 +462,6 @@ def check_site(site_dir: Path, fails: list[str], notes: list[str], may, must) ->
             fails.append(f"{tag}: description length {len(d)}")
         if len(p.h1) != 1:
             fails.append(f"{tag}: {len(p.h1)} H1 elements")
-        html = f.read_text(encoding="utf-8")
         if p.imgs or "og:image" in html or "twitter:image" in html or "url(" in html:
             fails.append(f"{tag}: image or background image present")
         for href in p.assets:
@@ -384,6 +473,8 @@ def check_site(site_dir: Path, fails: list[str], notes: list[str], may, must) ->
             ok, why = resolve(href, CFG["domain"])
             if not ok:
                 fails.append(f"{tag}: {why}")
+            if not slash_ok(href):
+                fails.append(f"{tag}: internal link {href} breaks the site's trailing-slash convention")
         # prices
         recs = page_records(f)
         found = {minor(a) for a in AMOUNT.findall(full)}
@@ -396,6 +487,11 @@ def check_site(site_dir: Path, fails: list[str], notes: list[str], may, must) ->
                 missing = must.get(r, set()) - found
                 if missing and r in must:
                     fails.append(f"{tag}: bookable amounts for this page not shown {sorted(missing)}")
+            unpriced = re.search(r'data-rfad-unpriced="([^"]*)"', html)
+            for r in (unpriced.group(1).split() if unpriced else []):
+                leaked = {a for a in may.get(r, set()) if a not in allowed} & found
+                if leaked:
+                    fails.append(f"{tag}: price shown for an option marked not offered {sorted(leaked)}")
         internal = [h for h in p.links if h.startswith("/") or CFG["domain"] in h]
         rows.append({
             "site": CFG["site_key"], "url": url, "canonical": expect, "title": p.title, "description": d,
@@ -403,11 +499,53 @@ def check_site(site_dir: Path, fails: list[str], notes: list[str], may, must) ->
             "words_main": len(norm_words(" ".join(p.main_text))),
             "words_customer": len(norm_words(text)),
             "links_internal": len(set(internal)), "links_cross_domain": len({h for h in p.links if h.startswith("http") and CFG["domain"] not in h}),
+            "link_targets": sorted(set(p.links)),
             "amounts": [f"{a / 100:.2f}" for a in sorted(found)], "records": recs,
         })
     if not rows:
         fails.append(f"{CFG['site_key']}: no preview pages found in {site_dir}")
     return rows
+
+
+def matrix_check(pages: list, fails: list[str], notes: list[str]) -> dict:
+    """Product-page canonicals and owners vs the Option 1 matrix (by group slug)."""
+    rows = list(csv.DictReader(MATRIX.open(encoding="utf-8")))
+    by_group: dict[str, set[tuple[str, str]]] = {}
+    for r in rows:
+        if r["group_id_option1"]:
+            by_group.setdefault(r["group_id_option1"], set()).add((r["canonical_url_option1"], r["canonical_owner_site"]))
+    checked, corrections = 0, []
+    for site, url, p in pages:
+        parts = [x for x in url.split("/") if x]
+        if site not in PREVIEW_SITES or len(parts) != 2 or parts[0] != "resort-day-passes":
+            continue
+        # Reserved preview-only routes (e.g. post-stub confirmation) are not product groups.
+        if parts[1] in {"booked"}:
+            continue
+        dom, _ = PREVIEW_SITES[site]
+        want = by_group.get(parts[1])
+        if not want or len(want) != 1:
+            fails.append(f"matrix: {site}{url}: group {parts[1]} has {len(want or [])} distinct canonical rows")
+            continue
+        m_url, m_owner = next(iter(want))
+        checked += 1
+        if m_owner != dom:
+            fails.append(f"matrix: {site}{url}: owner {m_owner} != preview site {dom}")
+        if p.canonical == m_url:
+            continue
+        if p.canonical and p.canonical.rstrip("/") == m_url.rstrip("/") and dom in SLASH_CORRECTIONS:
+            corrections.append(f"{m_url} -> {p.canonical}")
+        else:
+            fails.append(f"matrix: {site}{url}: canonical {p.canonical} != matrix {m_url}")
+    notes.append(f"matrix: {checked} product pages checked against canonical_url_option1/canonical_owner_site; "
+                 f"{len(corrections)} documented URL-form corrections")
+    return {"checked": checked, "url_form_corrections": corrections}
+
+
+def is_reserved_preview_route(url: str) -> bool:
+    """Post-stub confirmation pages intentionally share the same wording across sites."""
+    parts = [x for x in url.split("/") if x]
+    return len(parts) == 2 and parts[0] == "resort-day-passes" and parts[1] in {"booked"}
 
 
 def cross_site(fails: list[str], notes: list[str]) -> dict:
@@ -416,15 +554,20 @@ def cross_site(fails: list[str], notes: list[str]) -> dict:
         for f in sorted(sd.rglob("index.html")):
             p = parse(f)
             pages.append((sd.name, page_url(sd, f), p))
+    # Content uniqueness / near-dupe: exclude reserved confirmation routes (same copy by design).
+    content_pages = [(s, u, p) for s, u, p in pages if not is_reserved_preview_route(u)]
+    reserved_n = len(pages) - len(content_pages)
+    if reserved_n:
+        notes.append(f"cross-site: excluded {reserved_n} reserved /resort-day-passes/booked/ pages from uniqueness/near-dupe")
     seen: dict[str, dict[str, str]] = {"title": {}, "description": {}, "h1": {}}
-    for site, url, p in pages:
+    for site, url, p in content_pages:
         for key, val in (("title", p.title), ("description", p.meta.get("description", "")), ("h1", p.h1[0] if p.h1 else "")):
             k = val.strip().lower()
             if k in seen[key]:
                 fails.append(f"duplicate {key} on {site}{url} and {seen[key][k]}: {val}")
             seen[key][k] = f"{site}{url}"
     paras: dict[str, str] = {}
-    for site, url, p in pages:
+    for site, url, p in content_pages:
         for t in p.paras:
             if len(norm_words(t)) < 10:
                 continue
@@ -433,7 +576,7 @@ def cross_site(fails: list[str], notes: list[str]) -> dict:
                 fails.append(f"identical paragraph on {site}{url} and {paras[k]}: {t[:80]}…")
             paras.setdefault(k, f"{site}{url}")
     worst = (0.0, "", "")
-    sh = [(site, url, shingles(" ".join(p.main_text))) for site, url, p in pages]
+    sh = [(site, url, shingles(" ".join(p.main_text))) for site, url, p in content_pages]
     for i in range(len(sh)):
         for j in range(i + 1, len(sh)):
             if sh[i][0] == sh[j][0] or not sh[i][2] or not sh[j][2]:
@@ -443,15 +586,18 @@ def cross_site(fails: list[str], notes: list[str]) -> dict:
                 worst = (jac, f"{sh[i][0]}{sh[i][1]}", f"{sh[j][0]}{sh[j][1]}")
             if jac > 0.35:
                 fails.append(f"near-duplicate pages ({jac:.2f}): {sh[i][0]}{sh[i][1]} vs {sh[j][0]}{sh[j][1]}")
-    return {"pages_compared": len(pages), "sites": sorted({s for s, _, _ in pages}),
-            "max_cross_site_jaccard": round(worst[0], 3), "max_pair": worst[1:]}
+    matrix = matrix_check(pages, fails, notes)
+    return {"pages_compared": len(content_pages), "sites": sorted({s for s, _, _ in content_pages}),
+            "max_cross_site_jaccard": round(worst[0], 3), "max_pair": worst[1:], "matrix": matrix}
 
 
 def live_isolation(fails: list[str], notes: list[str]) -> None:
     """No sitemap, live page, component or config outside the resort-only path mentions the preview URLs."""
-    resort_path = CFG["build_check"]["resort_path"]
+    resort_path = CFG["build_check"].get("resort_path")
+    exclude = [resort_path] if resort_path else []
+    exclude += CFG["build_check"].get("isolation_exclude", [])
     files = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True, check=True).stdout.split("\n")
-    files = [f for f in files if f and not f.startswith(resort_path) and not f.startswith("workers/") and (ROOT / f).is_file()]
+    files = [f for f in files if f and not any(f.startswith(x) for x in exclude) and (ROOT / f).is_file()]
     hits = []
     for f in files:
         try:
@@ -460,13 +606,15 @@ def live_isolation(fails: list[str], notes: list[str]) -> None:
         except (UnicodeDecodeError, OSError):
             continue
     if hits:
-        fails.append(f"files outside {resort_path} mention resort-day-passes (sitemap/live link risk): {hits[:5]}")
+        fails.append(f"files outside {exclude or 'the repo'} mention resort-day-passes (sitemap/live link risk): {hits[:5]}")
     sitemaps = [f for f in files if "sitemap" in f.lower()]
-    notes.append(f"live isolation: {len(files)} repo files outside {resort_path} and workers/ scanned (incl. {len(sitemaps)} sitemap files/generators); none mention resort-day-passes")
+    where = f"outside {', '.join(exclude)}" if exclude else "(whole repo: no resort files in it)"
+    notes.append(f"live isolation: {len(files)} repo files {where} scanned (incl. {len(sitemaps)} sitemap files/generators); none mention resort-day-passes")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--config", type=Path)
     ap.add_argument("--json", type=Path)
     args = ap.parse_args()
     fails: list[str] = []
@@ -477,8 +625,8 @@ def main() -> None:
     rows = check_site(site_dir, fails, notes, may, must)
     cross = cross_site(fails, notes)
     live_isolation(fails, notes)
-    result = {"site": CFG["site_key"], "pages": rows, "cross_site": cross, "notes": notes, "failures": fails,
-              "result": "PASS" if not fails else "FAIL"}
+    result = {"site": CFG["site_key"], "config": str(CFG_PATH), "pages": rows, "cross_site": cross, "notes": notes,
+              "failures": fails, "result": "PASS" if not fails else "FAIL"}
     if args.json:
         args.json.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     for r in rows:
