@@ -465,7 +465,7 @@ def build_group(content: dict, master: dict, records: dict, snap: dict | None) -
         raise SystemExit(f"{content['group']}: no active record; Option 1 gives no page until approval")
     sellable_rows = [row for r in shown if r["sellable"] for row in r["rows"] if row["bookable"]]
     g["from_row"] = min(sellable_rows, key=lambda x: x["total"]) if sellable_rows else None
-    g["lead"] = shown[0]
+    g["lead"] = next((r for r in shown if r["sellable"]), shown[0])
     return g
 
 
@@ -580,7 +580,7 @@ def product_page(g: dict, groups: list[dict], snap: dict | None) -> str:
     if pinned:
         sp = next(p for p in snap["products"] if p["listing_id"] == lead["id"])
         booking = f"""<section class="rfad-section" aria-labelledby="book-h"><h2 id="book-h">Book (test mode)</h2>
-      <p data-rfad-policy>Choose your date and number of guests to see the exact amount for your group. In this preview the pay button stays disabled.</p>
+      <p data-rfad-policy>Choose your date and number of guests to see the exact amount for your group. After a quote, Pay online (test mode) opens a local Stripe stub — no real payment is taken.</p>
       {booking_form_html(sp)}</section>"""
         booking_note = f"Booking panel: Stage 3 form, test mode, local Worker only (localhost:8796); product {lead['id']} is in the pinned snapshot."
     else:
@@ -722,6 +722,44 @@ def collection_page(site: dict, groups: list[dict]) -> str:
                     f"Resort day passes · {port} · test preview", main, groups, schema)
 
 
+
+def booked_page_html() -> str:
+    """Minimal local booked page: payment received, not confirmed. Served after the Stripe stub."""
+    title = f"Payment received — test preview | {SITE}"
+    desc = "Test preview. Payment received; your booking is not yet confirmed."
+    path = "/resort-day-passes/booked/"
+    canon = shell.canonical_url(path) if CFG.get("trailing_slash", True) else f"https://{DOMAIN}/resort-day-passes/booked"
+    if not CFG.get("trailing_slash", True) and canon.endswith("/"):
+        canon = canon.rstrip("/")
+    # Prefer shell helpers when available
+    try:
+        canon = shell.canonical_url("/resort-day-passes/booked/")
+    except Exception:
+        pass
+    main = f"""
+<div class="rfad-main" data-rfad-booked data-rfad-page="booked" data-rfad-site="{CFG['site_key']}">
+  {banner_html()}
+  {breadcrumb_html([('Home', '/'), ('Resort day passes', '/resort-day-passes/' if CFG.get('trailing_slash', True) else '/resort-day-passes'), ('Payment received', None)])}
+  <section class="rfad-section">
+    <h2>Payment received — your booking is not yet confirmed</h2>
+    <p data-rfad-policy>We are now booking your day pass with the resort. Paying is not a booking confirmation. Your booking is confirmed only when we email you the official resort voucher. Please do not go to the resort without it.</p>
+    <p><strong>Reference:</strong> <span id="rfad-booked-ref"></span></p>
+    <p class="rfad-muted" data-rfad-policy><strong>TEST MODE: no real booking or payment was made.</strong></p>
+    <p><a href="/resort-day-passes/">Back to resort day passes</a></p>
+  </section>
+</div>
+<script>
+(function () {{
+  var ref = new URLSearchParams(location.search).get("ref") || "(missing)";
+  var el = document.getElementById("rfad-booked-ref");
+  if (el) el.textContent = ref;
+}})();
+</script>
+"""
+    schema = [web_page(title, desc, path), breadcrumbs([("Home", "/"), ("Resort day passes", "/resort-day-passes/"), ("Payment received", path)])]
+    return assemble(title, desc, path, "resort-booked", "Payment received — your booking is not yet confirmed",
+                    "Test preview. No real payment was taken.", "Resort day pass · test preview", main, [], schema)
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path(CFG["out_dir"]).expanduser())
@@ -749,6 +787,7 @@ def main() -> None:
     if root.exists():
         shutil.rmtree(root)
     pages = {HUB: collection_page(site, groups)}
+    pages["/resort-day-passes/booked/"] = booked_page_html()
     for g in groups:
         pages[g["path"]] = product_page(g, groups, snap)
     for path, html in pages.items():
