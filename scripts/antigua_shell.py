@@ -40,7 +40,7 @@ def nav_html() -> str:
         <a href="/can-you-explore-antigua-without-an-excursion/" data-nav="diy" class="text-gray-600 hover:text-ocean-600 transition-colors">DIY</a>
       </div>
       <a href="/book/the-antiguan-experience/" class="hidden md:inline-flex items-center gap-2 btn-ocean text-white text-sm font-semibold px-4 py-2 rounded-full shadow-md">
-        Book · $108.89
+        Book · $109
       </a>
       <button type="button" class="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-sand-50" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -50,7 +50,7 @@ def nav_html() -> str:
   <div class="mobile-menu lg:hidden" id="mobile-menu" data-mobile-panel="true" hidden>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-3 text-sm font-medium border-t border-ocean-50 bg-white">
       <a href="/the-antiguan-experience/">The Antiguan Experience</a>
-      <a href="/book/the-antiguan-experience/">Book · $108.89</a>
+      <a href="/book/the-antiguan-experience/">Book · $109</a>
       <a href="/">Home</a>
       <a href="/best-antigua-shore-excursions/">Excursions</a>
       <a href="/antigua-port-guide/">Port Guide</a>
@@ -273,7 +273,7 @@ def flagship_card() -> str:
             <li>About 5–10 minutes' walk from the cruise pier</li>
             <li>Free cancellation more than 14 days before departure</li>
           </ul>
-          <p class="font-display text-2xl font-bold text-gray-900 mb-4">$108.89 <span class="text-base font-medium text-gray-500">per person</span></p>
+          <p class="font-display text-2xl font-bold text-gray-900 mb-4">$109 <span class="text-base font-medium text-gray-500">per person</span></p>
           <span class="inline-flex btn-ocean text-white text-sm font-semibold px-5 py-2.5 rounded-full">Discover The Antiguan Experience</span>
         </div>
       </div>

@@ -92,7 +92,7 @@ def home() -> PageTuple:
         lead=(
             "Start with The Antiguan Experience: four hours through St John's, a family home, "
             "a pineapple farm, the sugar mills at Fryes Estate and a Caribbean beach lunch. "
-            "$108.89 per person. Free cancellation more than 14 days before departure."
+            "$109 per person. Free cancellation more than 14 days before departure."
         ),
         image=FLAGSHIP_BEACH,
         aria_label=FLAGSHIP_BEACH_ALT,
@@ -100,7 +100,7 @@ def home() -> PageTuple:
             "/the-antiguan-experience/",
             "See the excursion",
             "/book/the-antiguan-experience/",
-            "Book · $108.89",
+            "Book · $109",
         ),
         tags=["4 hours", "Lunch included", "Beach time", "14-day free cancellation"],
     )
@@ -112,7 +112,7 @@ def home() -> PageTuple:
             ("South-coast history", "Nelson's Dockyard / English Harbour ~30–45 min"),
             ("Planning focus", "One coherent theme beats over-stacking"),
             ("Return window", "Build a conservative buffer before all aboard"),
-            ("Editor's Choice", '<a href="/the-antiguan-experience/">The Antiguan Experience · $108.89</a>'),
+            ("Editor's Choice", '<a href="/the-antiguan-experience/">The Antiguan Experience · $109</a>'),
         ],
         label="Antigua cruise passenger snapshot",
     )
@@ -293,7 +293,7 @@ def best_excursions() -> PageTuple:
             ("Near-port", "St John's quays; Dickenson Bay ~10–15 min"),
             ("South coast", "Nelson's Dockyard & Shirley Heights ~30–45 min"),
             ("Active days", "Kayak / snorkel styles — confirm duration live"),
-            ("Recommended first", '<a href="/the-antiguan-experience/">The Antiguan Experience · $108.89</a>'),
+            ("Recommended first", '<a href="/the-antiguan-experience/">The Antiguan Experience · $109</a>'),
         ]
     )
 
@@ -1596,14 +1596,14 @@ def antiguan_experience() -> PageTuple:
         lead=(
             "A four-hour look at the island people live on: St John's and the villages beyond it, "
             "a private family home, a pineapple farm, the sugar mills at Fryes Estate, "
-            "then beach time and a traditional West Indian lunch. $108.89 per person."
+            "then beach time and a traditional West Indian lunch. $109 per person."
         ),
         image=FLAGSHIP_BEACH,
         aria_label=FLAGSHIP_BEACH_ALT,
         breadcrumb="The Antiguan Experience",
         actions=_cta(
             "/book/the-antiguan-experience/",
-            "Book · $108.89",
+            "Book · $109",
             "/best-antigua-shore-excursions/",
             "See other days",
         ),
@@ -1664,17 +1664,18 @@ def antiguan_experience() -> PageTuple:
     main = f"""
 {_section(f'''
 <div class="max-w-3xl">
-  <p class="text-sm font-semibold tracking-widest uppercase text-ocean-600 mb-2">4 hours · $108.89 per person</p>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Product","name":"The Antiguan Experience","offers":{{"@type":"Offer","price":"109","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://antiguashoreexcursion.com/book/the-antiguan-experience/"}}}}</script>
+  <p class="text-sm font-semibold tracking-widest uppercase text-ocean-600 mb-2">4 hours · $109 per person</p>
   <h2 class="text-3xl font-display font-bold text-gray-900 mb-4">Culture, countryside and a Caribbean beach</h2>
   <p class="text-gray-600 leading-relaxed mb-4">Leave the pier and drive through the communities around St John's, Antigua's capital and main cruise port. You stop at a historic private home, walk a pineapple farm, see the ruined sugar mills at Fryes Estate, and finish with time on a private beach and a traditional West Indian lunch.</p>
   <ul class="text-gray-700 space-y-2 mb-6">
     <li><strong>Duration:</strong> 4 hours</li>
-    <li><strong>Price:</strong> $108.89 per person</li>
+    <li><strong>Price:</strong> $109 per person</li>
     <li><strong>Included:</strong> lunch and beverages</li>
     <li><strong>Meeting:</strong> Cheers Restaurant, Heritage Quay. Leave the pier, pass the security checkpoint near the taxi dispatch desk, and meet your guide there.</li>
     <li><strong>Cancellation:</strong> full refund more than 14 days before the excursion</li>
   </ul>
-  <a href="/book/the-antiguan-experience/" class="btn-ocean inline-flex text-white font-semibold px-6 py-3 rounded-full text-sm">Book · $108.89</a>
+  <a href="/book/the-antiguan-experience/" class="btn-ocean inline-flex text-white font-semibold px-6 py-3 rounded-full text-sm">Book · $109</a>
 </div>
 ''')}
 <section class="py-8 bg-sand-50">
@@ -1732,7 +1733,7 @@ def antiguan_experience() -> PageTuple:
 ''')}
 {faq_section(faqs, heading="The Antiguan Experience")}
 <div class="fixed bottom-0 inset-x-0 z-40 border-t border-gray-200 bg-white/95 p-3 sm:hidden">
-  <a href="/book/the-antiguan-experience/" class="btn-ocean flex items-center justify-center text-white font-semibold py-3 rounded-full">Book · $108.89 per person</a>
+  <a href="/book/the-antiguan-experience/" class="btn-ocean flex items-center justify-center text-white font-semibold py-3 rounded-full">Book · $109 per person</a>
 </div>
 """
 
@@ -1740,7 +1741,7 @@ def antiguan_experience() -> PageTuple:
         "title": "The Antiguan Experience | Shore Excursion from St John's",
         "description": (
             "Book The Antiguan Experience: a 4-hour Antigua shore excursion with a family home, "
-            "pineapple farm, Fryes Estate sugar mills, beach time and lunch. $108.89 per person. "
+            "pineapple farm, Fryes Estate sugar mills, beach time and lunch. $109 per person. "
             "Free cancellation more than 14 days before departure."
         ),
         "canonical_path": "/the-antiguan-experience/",
@@ -1754,7 +1755,7 @@ def book_antiguan_experience() -> PageTuple:
     hero = hero_band(
         eyebrow="Antigua Shore Excursion",
         title_html=f'Book The Antiguan<br/><span class="{ACCENT}">Experience</span>',
-        lead="4 hours · $108.89 per person · lunch and drinks included. Choose a green date, then your ship.",
+        lead="4 hours · $109 per person · lunch and drinks included. Choose a green date, then your ship.",
         image=FLAGSHIP_BEACH,
         aria_label=FLAGSHIP_BEACH_ALT,
         breadcrumb="Book",
@@ -1769,7 +1770,7 @@ def book_antiguan_experience() -> PageTuple:
 """
     meta: Meta = {
         "title": "Book The Antiguan Experience | Antigua Shore Excursion",
-        "description": "Reserve The Antiguan Experience for your Antigua cruise call. $108.89 per person.",
+        "description": "Reserve The Antiguan Experience for your Antigua cruise call. $109 per person.",
         "canonical_path": "/book/the-antiguan-experience/",
         "page_id": "book-experience",
         "og_image": FLAGSHIP_BEACH,
@@ -1789,7 +1790,7 @@ def book_antiguan_experience_received() -> PageTuple:
     main = """
 <section class="py-12 bg-white">
   <div class="max-w-xl mx-auto px-4 text-gray-600 leading-relaxed">
-    <p class="mb-4">The Antiguan Experience is 4 hours and costs $108.89 per person. Lunch and drinks are included.</p>
+    <p class="mb-4">The Antiguan Experience is 4 hours and costs $109 per person. Lunch and drinks are included.</p>
     <p class="mb-4">Meet at Cheers Restaurant, Heritage Quay. Leave the pier, pass the security checkpoint near the taxi dispatch desk, and meet your guide at the restaurant. The coach does not collect you from the ship. Times are Antigua local time, which can differ from the time on the ship.</p>
     <p class="mb-4">You can cancel for a full refund more than 14 days before the excursion. From the 14th day the payment is not refunded. If we cannot provide the excursion, the card is refunded in full.</p>
     <p><a class="text-ocean-600 font-semibold" href="/the-antiguan-experience/">Back to the excursion</a></p>

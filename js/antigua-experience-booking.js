@@ -6,7 +6,7 @@
   var root = document.getElementById("experience-booking");
   if (!root) return;
 
-  var PRICE = 108.89;
+  var PRICE = 109;
   var MAX = 8;
   var API = "https://bookings.cadizshoreexcursions.com";
   var calls = [];
@@ -20,7 +20,8 @@
   }
 
   function money(cents) {
-    return "$" + (cents / 100).toFixed(2);
+    var dollars = cents / 100;
+    return "$" + (cents % 100 === 0 ? String(dollars) : dollars.toFixed(2));
   }
 
   function cents(guests) {
@@ -110,7 +111,7 @@
       var cancelOn = deadline(selectedDate);
       details =
         '<div class="mt-5 space-y-3">' +
-        '<p><strong>4 hours.</strong> $108.89 per person. Lunch and drinks included.</p>' +
+        '<p><strong>4 hours.</strong> $109 per person. Lunch and drinks included.</p>' +
         "<p>Meet at Cheers Restaurant, Heritage Quay. Leave the pier, pass the security checkpoint near the taxi dispatch desk, and meet your guide at the restaurant. The coach does not collect you from the ship. Times are Antigua local time, which can differ from the time on the ship.</p>" +
         "<p><strong>Free cancellation until " +
         longDate(cancelOn) +
