@@ -11,7 +11,7 @@
     "check": "python3 scripts/qa-antigua-site.py",
     "deploy": "npm run build && npm run check && wrangler deploy",
     "preview": "python3 -m http.server 8907",
-    "test:booking": "npx --yes tsx --test shared/world-booking/booking.test.ts shared/world-booking/date-picker.test.ts workers/bookings/src/antigua-security.test.ts workers/bookings/src/operator-refund.test.ts",
+    "test:booking": "npx --yes tsx --test shared/world-booking/booking.test.ts shared/world-booking/date-picker.test.ts workers/bookings/src/antigua-security.test.ts workers/bookings/src/operator-refund.test.ts workers/bookings/src/gateway-handoff.test.ts",
     "bookings:dev": "wrangler dev --config workers/bookings/wrangler.jsonc --port 8796",
     "bookings:migrate:test": "wrangler d1 migrations apply antigua-bookings-test --remote --config workers/bookings/wrangler.jsonc",
     "bookings:migrate:prod": "wrangler d1 migrations apply antigua-bookings-prod --remote --config workers/bookings/wrangler.prod.jsonc",

@@ -72,6 +72,25 @@ SHIRLEY_ALT = (
     "with panoramic harbour and Caribbean views"
 )
 
+FLAGSHIP_BEACH = "/images/dickenson-bay.jpg"
+FLAGSHIP_BEACH_ALT = (
+    "Dickenson Bay in Antigua, a long white-sand beach and turquoise Caribbean water"
+)
+ST_JOHNS = "/images/heritage-quay.jpg"
+ST_JOHNS_ALT = (
+    "Heritage Quay in St John's, Antigua, the cruise waterfront a short walk from the pier"
+)
+
+PINEAPPLE_FARM = "/images/antigua-black-pineapple.jpg"
+PINEAPPLE_FARM_ALT = (
+    "Antigua Black pineapples growing on a working farm in Antigua"
+)
+WEST_INDIAN_LUNCH = "/images/antigua-west-indian-lunch.jpg"
+WEST_INDIAN_LUNCH_ALT = (
+    "Traditional West Indian lunch plate in St John's, Antigua, "
+    "with grilled fish, rice and peas and vegetables"
+)
+
 EXPERIENCE = "/images/the-antiguan-experience.png"
 EXPERIENCE_ALT = (
     "Antigua countryside scenery representing island sightseeing "

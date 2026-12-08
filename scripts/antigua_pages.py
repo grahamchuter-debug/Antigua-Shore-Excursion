@@ -19,8 +19,16 @@ from antigua_config import (
     EXPERIENCE_ALT,
     EXCURSIONS_HERO,
     EXCURSIONS_HERO_ALT,
+    FLAGSHIP_BEACH,
+    FLAGSHIP_BEACH_ALT,
     HERO_HOME,
     HERO_HOME_ALT,
+    ST_JOHNS,
+    ST_JOHNS_ALT,
+    PINEAPPLE_FARM,
+    PINEAPPLE_FARM_ALT,
+    WEST_INDIAN_LUNCH,
+    WEST_INDIAN_LUNCH_ALT,
     HISTORY,
     HISTORY_ALT,
     INTRO,
@@ -79,25 +87,22 @@ def _prose(inner: str, *, bg: str = "bg-white", narrow: bool = True) -> str:
 
 def home() -> PageTuple:
     hero = hero_band(
-        eyebrow="Antigua · St John's cruise port",
-        title_html=(
-            f'Antigua Shore<br/><span class="{ACCENT}">Excursions</span><br/>'
-            "for Cruise Passengers"
-        ),
+        eyebrow="Editor's Choice",
+        title_html=f'Antigua Shore<br/><span class="{ACCENT}">Excursion</span>',
         lead=(
-            "A practical guide to what fits a St John's call: near-port beaches, "
-            "south-coast history at Nelson's Dockyard, kayak and reef days, "
-            "or a walkable DIY plan around Heritage Quay and Redcliffe Quay."
+            "Start with The Antiguan Experience: four hours through St John's, a family home, "
+            "a pineapple farm, the sugar mills at Fryes Estate and a Caribbean beach lunch. "
+            "$108.89 per person. Free cancellation more than 14 days before departure."
         ),
-        image=HERO_HOME,
-        aria_label=HERO_HOME_ALT,
+        image=FLAGSHIP_BEACH,
+        aria_label=FLAGSHIP_BEACH_ALT,
         actions=_cta(
-            "/best-antigua-shore-excursions/",
-            "Compare day styles",
-            "/antigua-port-guide/",
-            "Read the port guide",
+            "/the-antiguan-experience/",
+            "See the excursion",
+            "/book/the-antiguan-experience/",
+            "Book · $108.89",
         ),
-        tags=["Dickenson Bay", "Nelson's Dockyard", "Shirley Heights", "DIY St John's"],
+        tags=["4 hours", "Lunch included", "Beach time", "14-day free cancellation"],
     )
 
     snap = cruise_snapshot(
@@ -107,7 +112,7 @@ def home() -> PageTuple:
             ("South-coast history", "Nelson's Dockyard / English Harbour ~30–45 min"),
             ("Planning focus", "One coherent theme beats over-stacking"),
             ("Return window", "Build a conservative buffer before all aboard"),
-            ("This site", "Editorial planning — no booking checkout here"),
+            ("Editor's Choice", '<a href="/the-antiguan-experience/">The Antiguan Experience · $108.89</a>'),
         ],
         label="Antigua cruise passenger snapshot",
     )
@@ -130,8 +135,9 @@ def home() -> PageTuple:
     </p>
     <p class="text-gray-600 leading-relaxed mb-8">
       Eastern Caribbean dollars are official; USD is widely accepted at tourist businesses.
-      Use this site to choose a style for the day, then confirm live ship times and any
-      operator details independently — we do not publish fees, product codes or booking checkouts.
+      If you want one day that shows the island rather than a single beach, start with
+      <a href="/the-antiguan-experience/" class="text-ocean-600 font-semibold">The Antiguan Experience</a>.
+      The other guides stay here for a beach, a walk, or a different kind of day.
     </p>
     <a href="/best-antigua-shore-excursions/" class="btn-ocean inline-flex items-center gap-2 text-white font-semibold px-7 py-3.5 rounded-full text-sm shadow-lg">
       Explore decision groups
@@ -247,12 +253,12 @@ def home() -> PageTuple:
     meta: Meta = {
         "title": "Antigua Shore Excursion | Cruise Passenger Planning Guide",
         "description": (
-            "Plan Antigua shore excursions from St John's — beaches, Nelson's Dockyard, "
-            "kayak days, DIY waterfront options and realistic one-day cruise planning."
+            "The Antiguan Experience is our recommended four-hour Antigua shore excursion: "
+            "culture, countryside, lunch and beach time from St John's, plus guides for other days."
         ),
         "canonical_path": "/",
         "page_id": "home",
-        "og_image": HERO_HOME,
+        "og_image": FLAGSHIP_BEACH,
     }
     return hero, main, faqs, meta
 
@@ -268,8 +274,7 @@ def best_excursions() -> PageTuple:
         title_html=f'Compare Antigua<br/><span class="{ACCENT}">shore day styles</span>',
         lead=(
             "Beach, history and culture, kayak and adventure, scenic island drives, "
-            "and independent St John's time — grouped by how they fit a cruise call, "
-            "not by invented popularity rankings."
+            "and independent St John's time. The Antiguan Experience is the one we recommend first."
         ),
         image=EXCURSIONS_HERO,
         aria_label=EXCURSIONS_HERO_ALT,
@@ -288,7 +293,7 @@ def best_excursions() -> PageTuple:
             ("Near-port", "St John's quays; Dickenson Bay ~10–15 min"),
             ("South coast", "Nelson's Dockyard & Shirley Heights ~30–45 min"),
             ("Active days", "Kayak / snorkel styles — confirm duration live"),
-            ("Commerce", "No prices, product codes or checkout on this site"),
+            ("Recommended first", '<a href="/the-antiguan-experience/">The Antiguan Experience · $108.89</a>'),
         ]
     )
 
@@ -386,7 +391,7 @@ def best_excursions() -> PageTuple:
     ),
     (
         "Do you sell tours here?",
-        "No. This is an independent planning guide. Use /contact/ for editorial questions only.",
+        "The Antiguan Experience can be booked on this site. The other guides are still here if you want a different day.",
     ),
     (
         "Is there one best Antigua excursion?",
@@ -404,7 +409,7 @@ def best_excursions() -> PageTuple:
         ),
         (
             "Do you sell tours here?",
-            "No. This is an independent planning guide. Use /contact/ for editorial questions only.",
+            "The Antiguan Experience can be booked on this site. The other guides are still here if you want a different day.",
         ),
         (
             "Is there one best Antigua excursion?",
@@ -1580,119 +1585,223 @@ def shirley() -> PageTuple:
 
 
 # ---------------------------------------------------------------------------
-# ANTIGUAN EXPERIENCE — editorial
+# THE ANTIGUAN EXPERIENCE — flagship, bookable
 # ---------------------------------------------------------------------------
 
 
 def antiguan_experience() -> PageTuple:
     hero = hero_band(
-        eyebrow="Editorial island day",
+        eyebrow="Editor's Choice",
         title_html=f'The Antiguan<br/><span class="{ACCENT}">Experience</span>',
         lead=(
-            "A culture-and-countryside shore day framing from St John's — scenic drives, "
-            "local stops and a beach finish — explained for cruise timing. Not a booking page."
+            "A four-hour look at the island people live on: St John's and the villages beyond it, "
+            "a private family home, a pineapple farm, the sugar mills at Fryes Estate, "
+            "then beach time and a traditional West Indian lunch. $108.89 per person."
         ),
-        image=EXPERIENCE,
-        aria_label=EXPERIENCE_ALT,
-        breadcrumb="Antiguan Experience",
+        image=FLAGSHIP_BEACH,
+        aria_label=FLAGSHIP_BEACH_ALT,
+        breadcrumb="The Antiguan Experience",
         actions=_cta(
+            "/book/the-antiguan-experience/",
+            "Book · $108.89",
             "/best-antigua-shore-excursions/",
-            "Compare styles",
-            "/best-beaches-in-antigua-for-cruise-passengers/",
-            "Beach guide",
+            "See other days",
         ),
+        tags=["4 hours", "Lunch and drinks included", "Standard group", "14-day free cancellation"],
     )
-
-    snap = cruise_snapshot(
-        [
-            ("Theme", "Countryside / culture + beach finish"),
-            ("Best for", "First-time visitors wanting variety"),
-            ("Pace", "Several stops — keep expectations flexible"),
-            ("Contrast", "Less Dockyard-deep than a pure history day"),
-            ("This page", "Editorial only — no booking on this site"),
-        ]
-    )
-
-    main = f"""
-{_section(f'''
-<div class="grid lg:grid-cols-2 gap-12 items-start">
-  <div>
-    <div class="section-label">Island overview style</div>
-    <h2 class="text-2xl sm:text-3xl font-display font-bold text-gray-900 mb-4">Beyond the pier without a single-site deep dive</h2>
-    <p class="text-gray-600 leading-relaxed mb-4">
-      “The Antiguan Experience” style of shore day typically mixes a scenic drive through countryside
-      and coastal villages with local cultural or agricultural stops — pineapple heritage is a common
-      talking point on Antigua — and finishes with beach time. Exact stops vary by operator and season.
-    </p>
-    <p class="text-gray-600 leading-relaxed mb-4">
-      It suits passengers who want a sampler rather than a long unsupervised beach or a Dockyard-focused
-      history day. Because the route is multi-stop, protect the return window and avoid adding Nelson's
-      Dockyard as a last-minute extra.
-    </p>
-    <p class="text-gray-600 leading-relaxed">
-      Booking is not offered on this website yet. Confirm inclusions and timing independently if you
-      arrange anything with a provider.
-    </p>
-  </div>
-  <div class="info-image rounded-3xl overflow-hidden aspect-[4/3] shadow-lg">
-    <img src="{EXPERIENCE}" alt="{EXPERIENCE_ALT}" width="800" height="600" loading="lazy" decoding="async" />
-  </div>
-</div>
-''')}
-{_section(snap, pad="pb-8 pt-0")}
-{_prose('''
-<h2 class="text-2xl font-display font-bold text-gray-900 mb-4">How it compares</h2>
-<p class="text-gray-600 leading-relaxed mb-4">
-  Want deeper English Harbour history? Use the
-  <a href="/antigua-exclusive-history-and-culture-tour/" class="text-ocean-600 font-medium">history and culture</a>
-  guide. Want viewpoints plus a swim with lighter cultural content? See
-  <a href="/panoramic-antigua-and-beach-break/" class="text-ocean-600 font-medium">panoramic Antigua</a>.
-  Prefer DIY St John's? Start with the
-  <a href="/can-you-explore-antigua-without-an-excursion/" class="text-ocean-600 font-medium">without an excursion</a>
-  page.
-</p>
-''' + related_links([
-    ("/one-day-in-antigua-from-a-cruise-ship/", "One day"),
-    ("/classic-beach-day/", "Classic beach day"),
-    ("/antigua-port-guide/", "Port guide"),
-    ("/contact/", "Contact"),
-]), bg="bg-sand-50")}
-{faq_section([
-    (
-        "Who is the Antiguan Experience style for?",
-        "First-time visitors and mixed groups who want countryside context plus a beach finish, "
-        "without committing the whole day to one heritage site.",
-    ),
-    (
-        "Can I book it on this site?",
-        "Not in this phase. Editorial planning only.",
-    ),
-], heading="Antiguan Experience FAQ")}
-"""
 
     faqs: FaqList = [
         (
-            "Who is the Antiguan Experience style for?",
-            "First-time visitors and mixed groups who want countryside context plus a beach finish, "
-            "without committing the whole day to one heritage site.",
+            "Is this a good choice for a first visit?",
+            "Yes. It is the excursion we recommend when you want culture, countryside and a beach in one four-hour day, "
+            "rather than committing the call to a single beach or to English Harbour.",
         ),
         (
-            "Can I book it on this site?",
-            "Not in this phase. Editorial planning only.",
+            "Where do we meet?",
+            "The meeting point is about a 5 to 10 minute walk from the cruise pier in St John's. "
+            "The exact point is on your confirmation. The coach does not collect you from the ship.",
+        ),
+        (
+            "Is lunch included?",
+            "Yes. A traditional West Indian lunch and beverages are included. Pineapple from the farm is tasted later in the day.",
+        ),
+        (
+            "Can we swim?",
+            "Yes. The day finishes with time at a private beach. Bring a swimsuit under comfortable clothes, a towel and a change of clothes.",
+        ),
+        (
+            "Is it suitable if I have limited mobility?",
+            "Activity is moderate. You need to step in and out of the vehicle, and there is walking, steps and uneven ground. "
+            "The excursion is not wheelchair accessible.",
+        ),
+        (
+            "What should I bring?",
+            "Walking shoes, sunglasses, sunscreen, a hat, a swimsuit, a towel and a change of clothes. Cash is useful for anything you buy yourself.",
+        ),
+        (
+            "Will we be back for the ship?",
+            "Book only when your ship is alongside long enough for a 30-minute start after arrival, four hours on the tour, "
+            "and an hour back at the pier before departure. The calendar shows those calls. The operator can adjust the order of stops to the ship's times.",
+        ),
+        (
+            "What is the cancellation policy?",
+            "You can cancel for a full refund more than 14 days before the excursion. From the 14th day the payment is not refunded. "
+            "The exact date is shown before you pay. If we cannot provide the excursion, the card is refunded in full.",
+        ),
+        (
+            "Can the itinerary change?",
+            "Yes. The stops are St John's and local communities, a historic private home, a pineapple farm, the sugar mills at Fryes Estate, "
+            "and beach time with lunch. The order or the time at each stop can change with the ship's schedule, weather or local access.",
+        ),
+        (
+            "Can I book online?",
+            "Yes. Choose your ship and date, then pay in US dollars. Payment means we have received your reservation. "
+            "We email you when the places are confirmed. It is a standard group excursion, not a private tour.",
         ),
     ]
 
+    main = f"""
+{_section(f'''
+<div class="max-w-3xl">
+  <p class="text-sm font-semibold tracking-widest uppercase text-ocean-600 mb-2">4 hours · $108.89 per person</p>
+  <h2 class="text-3xl font-display font-bold text-gray-900 mb-4">Culture, countryside and a Caribbean beach</h2>
+  <p class="text-gray-600 leading-relaxed mb-4">Leave the pier and drive through the communities around St John's, Antigua's capital and main cruise port. You stop at a historic private home, walk a pineapple farm, see the ruined sugar mills at Fryes Estate, and finish with time on a private beach and a traditional West Indian lunch.</p>
+  <ul class="text-gray-700 space-y-2 mb-6">
+    <li><strong>Duration:</strong> 4 hours</li>
+    <li><strong>Price:</strong> $108.89 per person</li>
+    <li><strong>Included:</strong> lunch and beverages</li>
+    <li><strong>Meeting:</strong> about a 5–10 minute walk from the cruise pier</li>
+    <li><strong>Cancellation:</strong> full refund more than 14 days before the excursion</li>
+  </ul>
+  <a href="/book/the-antiguan-experience/" class="btn-ocean inline-flex text-white font-semibold px-6 py-3 rounded-full text-sm">Book · $108.89</a>
+</div>
+''')}
+<section class="py-8 bg-sand-50">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <article class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm grid lg:grid-cols-2">
+      <img src="{ST_JOHNS}" alt="{ST_JOHNS_ALT}" class="w-full h-64 lg:h-full object-cover" width="1280" height="960" />
+      <div class="p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold text-gray-900 mb-3">St John's and the communities around it</h2>
+        <p class="text-gray-600 leading-relaxed">The day begins in St John's and continues through the villages beyond the waterfront. You see the capital as a working port, not only the shops beside the pier, and the countryside that most passengers never reach on a beach taxi.</p>
+      </div>
+    </article>
+    <article class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
+      <h2 class="font-display text-2xl font-bold text-gray-900 mb-3">A historic private home</h2>
+      <p class="text-gray-600 leading-relaxed">You are welcomed into a historic family home, with the family's own history and a cup of herbal tea. It is a private house, so we do not publish a photograph of it. The visit is part of the excursion; it is not a museum with a separate ticket.</p>
+    </article>
+    <article class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm grid lg:grid-cols-2">
+      <img src="{PINEAPPLE_FARM}" alt="{PINEAPPLE_FARM_ALT}" class="w-full h-64 lg:h-full object-cover" width="807" height="807" />
+      <div class="p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold text-gray-900 mb-3">Pineapple farm</h2>
+        <p class="text-gray-600 leading-relaxed">Antigua still grows pineapples, including the island's Black pineapple. At the farm you see the fruit at different stages, and you taste it later in the day at the beach. This is a working farm visit, not a souvenir stop dressed up as agriculture.</p>
+      </div>
+    </article>
+    <article class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
+      <h2 class="font-display text-2xl font-bold text-gray-900 mb-3">Sugar mills at Fryes Estate</h2>
+      <p class="text-gray-600 leading-relaxed">Fryes Estate holds two of the island's oldest sugar mills, now in ruins. The stop is about that estate and the sugar industry that shaped Antigua. We do not publish a photograph here: no commercially licensed image of Fryes Estate itself was available, and we will not illustrate the stop with a different plantation.</p>
+    </article>
+    <article class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm grid lg:grid-cols-2">
+      <img src="{FLAGSHIP_BEACH}" alt="{FLAGSHIP_BEACH_ALT}" class="w-full h-64 lg:h-full object-cover" width="1600" height="1143" />
+      <div class="p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold text-gray-900 mb-3">Beach time</h2>
+        <p class="text-gray-600 leading-relaxed mb-3">The excursion finishes at a private beach with time to swim. The photograph is Dickenson Bay, shown so you can see the colour of an Antigua beach. It is not the private beach used on the tour, and it is not a resort stay.</p>
+        <p class="text-sm text-gray-500">Swimming is in the sea. Bring what you need to change afterwards.</p>
+      </div>
+    </article>
+    <article class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm grid lg:grid-cols-2">
+      <img src="{WEST_INDIAN_LUNCH}" alt="{WEST_INDIAN_LUNCH_ALT}" class="w-full h-64 lg:h-full object-cover" width="1600" height="1200" />
+      <div class="p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold text-gray-900 mb-3">A West Indian lunch</h2>
+        <p class="text-gray-600 leading-relaxed mb-3">A traditional West Indian lunch and drinks are included at the beach. The photograph is a plated Antigua lunch in St John's — fish, rice and peas and vegetables — so you can see the style of meal. It is not a claim that this exact plate is served on the tour.</p>
+        <p class="text-sm text-gray-500">Pineapple from the farm is tasted later in the day.</p>
+      </div>
+    </article>
+  </div>
+</section>
+{_prose('''
+<h2 class="text-2xl font-display font-bold text-gray-900 mb-4">What the day asks of you</h2>
+<ul class="space-y-3 text-gray-600 leading-relaxed mb-6">
+  <li>Activity is moderate: a fair amount of walking, steps and uneven ground, and you step in and out of the vehicle.</li>
+  <li>The excursion is not wheelchair accessible.</li>
+  <li>Wear comfortable clothes with a swimsuit underneath, walking shoes, sunglasses, sunscreen and a hat. Bring a towel and a change of clothes.</li>
+  <li>This is a standard group excursion. It is not a private vehicle and it is not a small private group.</li>
+  <li>There is no pickup from the gangway. Allow about 5–10 minutes to walk from the pier to the meeting point.</li>
+</ul>
+<p class="text-gray-600 leading-relaxed">Prefer a different day? The <a href="/best-antigua-shore-excursions/" class="text-ocean-600 font-medium">excursion guide</a>, <a href="/best-beaches-in-antigua-for-cruise-passengers/" class="text-ocean-600 font-medium">beach guide</a> and <a href="/antigua-exclusive-history-and-culture-tour/" class="text-ocean-600 font-medium">history guide</a> are still here.</p>
+''')}
+{faq_section(faqs, heading="The Antiguan Experience")}
+<div class="fixed bottom-0 inset-x-0 z-40 border-t border-gray-200 bg-white/95 p-3 sm:hidden">
+  <a href="/book/the-antiguan-experience/" class="btn-ocean flex items-center justify-center text-white font-semibold py-3 rounded-full">Book · $108.89 per person</a>
+</div>
+"""
+
     meta: Meta = {
-        "title": "The Antiguan Experience | Cruise Editorial Island Day Guide",
+        "title": "The Antiguan Experience | Shore Excursion from St John's",
         "description": (
-            "Editorial guide to The Antiguan Experience shore day style from St John's — "
-            "countryside, culture stops and beach finish for cruise passengers. Not a booking page."
+            "Book The Antiguan Experience: a 4-hour Antigua shore excursion with a family home, "
+            "pineapple farm, Fryes Estate sugar mills, beach time and lunch. $108.89 per person. "
+            "Free cancellation more than 14 days before departure."
         ),
         "canonical_path": "/the-antiguan-experience/",
         "page_id": "experience",
-        "og_image": EXPERIENCE,
+        "og_image": FLAGSHIP_BEACH,
     }
     return hero, main, faqs, meta
+
+
+def book_antiguan_experience() -> PageTuple:
+    hero = hero_band(
+        eyebrow="Antigua Shore Excursion",
+        title_html=f'Book The Antiguan<br/><span class="{ACCENT}">Experience</span>',
+        lead="4 hours · $108.89 per person · lunch and drinks included. Choose a green date, then your ship.",
+        image=FLAGSHIP_BEACH,
+        aria_label=FLAGSHIP_BEACH_ALT,
+        breadcrumb="Book",
+    )
+    main = """
+<section class="py-10 bg-white">
+  <div class="max-w-xl mx-auto px-4">
+    <div id="experience-booking" data-product-id="the-antiguan-experience"></div>
+  </div>
+</section>
+<script src="/js/antigua-experience-booking.js" defer></script>
+"""
+    meta: Meta = {
+        "title": "Book The Antiguan Experience | Antigua Shore Excursion",
+        "description": "Reserve The Antiguan Experience for your Antigua cruise call. $108.89 per person.",
+        "canonical_path": "/book/the-antiguan-experience/",
+        "page_id": "book-experience",
+        "og_image": FLAGSHIP_BEACH,
+    }
+    return hero, main, None, meta
+
+
+def book_antiguan_experience_received() -> PageTuple:
+    hero = hero_band(
+        eyebrow="Reservation received",
+        title_html=f'We have your<br/><span class="{ACCENT}">reservation</span>',
+        lead="Payment means we have received the request. We email you when the places are confirmed.",
+        image=FLAGSHIP_BEACH,
+        aria_label=FLAGSHIP_BEACH_ALT,
+        breadcrumb="Reservation received",
+    )
+    main = """
+<section class="py-12 bg-white">
+  <div class="max-w-xl mx-auto px-4 text-gray-600 leading-relaxed">
+    <p class="mb-4">The Antiguan Experience is 4 hours and costs $108.89 per person. Lunch and drinks are included.</p>
+    <p class="mb-4">You can cancel for a full refund more than 14 days before the excursion. From the 14th day the payment is not refunded. If we cannot provide the excursion, the card is refunded in full.</p>
+    <p><a class="text-ocean-600 font-semibold" href="/the-antiguan-experience/">Back to the excursion</a></p>
+  </div>
+</section>
+"""
+    meta: Meta = {
+        "title": "Reservation received | The Antiguan Experience",
+        "description": "Your Antiguan Experience reservation has been received.",
+        "canonical_path": "/book/the-antiguan-experience/received/",
+        "page_id": "book-experience-received",
+        "og_image": FLAGSHIP_BEACH,
+    }
+    return hero, main, None, meta
 
 
 # ---------------------------------------------------------------------------
@@ -2065,8 +2174,8 @@ def contact() -> PageTuple:
 {_prose(f'''
 <p class="text-gray-600 leading-relaxed text-lg mb-6">
   Email <a href="mailto:{EMAIL}" class="text-ocean-600 font-semibold">{EMAIL}</a>
-  for questions about this independent guide. We do not process bookings, payments or shore-excursion
-  checkouts on this website in the current phase.
+  for questions about a booking or this guide. The Antiguan Experience can be reserved online.
+  Do not send payment card details by email.
 </p>
 <p class="text-gray-600 leading-relaxed mb-4">
   Please include your ship’s scheduled Antigua / St John's date if you are asking about planning logic —
@@ -2102,7 +2211,7 @@ def about() -> PageTuple:
   kayak and reef days, and independent DIY options — without pretending every highlight fits every ship schedule.
 </p>
 <p class="text-gray-600 leading-relaxed mb-4">
-  We are not a cruise line, not a pier operator, and not a booking marketplace in this phase.
+  We are not a cruise line and not a pier operator. The Antiguan Experience can be booked on this site. Other pages remain planning guides.
 </p>
 <p class="text-gray-600 leading-relaxed">
   Read our <a href="/methodology/" class="text-ocean-600 font-medium">methodology</a>
@@ -2141,7 +2250,7 @@ def privacy() -> PageTuple:
   Analytics, if enabled by the hosting platform, may collect aggregated traffic statistics.
 </p>
 <p class="text-gray-600 leading-relaxed mb-4">
-  This site does not operate a booking checkout in the current phase and does not ask for payment card details.
+  The Antiguan Experience can be booked on this site. Card details are taken only on the secure payment page, never by email.
 </p>
 <p class="text-sm text-gray-500">Questions: <a href="mailto:{EMAIL}" class="text-ocean-600">{EMAIL}</a>.</p>
 ''')}
@@ -2160,7 +2269,7 @@ def terms() -> PageTuple:
     hero = hero_band(
         eyebrow="Legal",
         title_html=f'Terms of<br/><span class="{ACCENT}">use</span>',
-        lead="Editorial information only — not a booking contract.",
+        lead="Planning pages, and the booking conditions for The Antiguan Experience.",
         image=HERO_HOME,
         aria_label=HERO_HOME_ALT,
         breadcrumb="Terms",
@@ -2178,7 +2287,9 @@ def terms() -> PageTuple:
 </p>
 <p class="text-gray-600 leading-relaxed mb-4">
   To the fullest extent permitted by law, we disclaim liability for decisions made solely on the basis
-  of this website. Nothing here creates a consumer booking relationship.
+  of the planning pages. A paid reservation for The Antiguan Experience is a request we confirm by email.
+  Free cancellation applies more than 14 days before the excursion. From the 14th day the payment is not refunded.
+  If we cannot provide the excursion, the card is refunded in full.
 </p>
 <p class="text-sm text-gray-500">Contact: <a href="mailto:{EMAIL}" class="text-ocean-600">{EMAIL}</a>.</p>
 ''')}

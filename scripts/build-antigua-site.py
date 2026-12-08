@@ -13,6 +13,8 @@ from antigua_config import APEX, PROTECTED_ROUTES, ROOT as SITE_ROOT  # noqa: E4
 from antigua_pages import (  # noqa: E402
     about,
     antiguan_experience,
+    book_antiguan_experience,
+    book_antiguan_experience_received,
     beaches,
     best_excursions,
     classic_beach_day,
@@ -33,7 +35,7 @@ from antigua_pages import (  # noqa: E402
     shirley,
     terms,
 )
-from antigua_shell import page_shell  # noqa: E402
+from antigua_shell import flagship_card, page_shell  # noqa: E402
 
 
 def write(path: Path, text: str) -> None:
@@ -42,8 +44,13 @@ def write(path: Path, text: str) -> None:
     print(f"  wrote {path.relative_to(SITE_ROOT)}")
 
 
+PROMOTED = {home, best_excursions, port_guide, one_day, beaches, history_culture}
+
+
 def render(builder, *, robots: str | None = None, include_trust: bool = True) -> str:
     hero, main, faqs, meta = builder()
+    if builder in PROMOTED:
+        main = flagship_card() + main
     return page_shell(
         meta["title"],
         meta["description"],
@@ -71,6 +78,8 @@ PAGES: list[tuple[str, object, dict]] = [
     ("nelsons-dockyard-from-antigua-cruise-port/index.html", nelsons, {}),
     ("shirley-heights-antigua-guide/index.html", shirley, {}),
     ("the-antiguan-experience/index.html", antiguan_experience, {}),
+    ("book/the-antiguan-experience/index.html", book_antiguan_experience, {"robots": "noindex, follow"}),
+    ("book/the-antiguan-experience/received/index.html", book_antiguan_experience_received, {"robots": "noindex, follow"}),
     ("antigua-half-day-kayak-and-snorkel/index.html", half_day_kayak, {}),
     ("panoramic-antigua-and-beach-break/index.html", panoramic, {}),
     ("is-antigua-safe-for-cruise-passengers/index.html", safety, {}),
