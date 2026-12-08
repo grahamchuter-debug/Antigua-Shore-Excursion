@@ -1618,8 +1618,9 @@ def antiguan_experience() -> PageTuple:
         ),
         (
             "Where do we meet?",
-            "The meeting point is about a 5 to 10 minute walk from the cruise pier in St John's. "
-            "The exact point is on your confirmation. The coach does not collect you from the ship.",
+            "Meet at Cheers Restaurant, Heritage Quay. Leave the pier, pass the security checkpoint near the taxi dispatch desk, "
+            "and meet your guide at the restaurant. The coach does not collect you from the ship. "
+            "Times are Antigua local time, which can differ from the time on the ship.",
         ),
         (
             "Is lunch included?",
@@ -1670,7 +1671,7 @@ def antiguan_experience() -> PageTuple:
     <li><strong>Duration:</strong> 4 hours</li>
     <li><strong>Price:</strong> $108.89 per person</li>
     <li><strong>Included:</strong> lunch and beverages</li>
-    <li><strong>Meeting:</strong> about a 5–10 minute walk from the cruise pier</li>
+    <li><strong>Meeting:</strong> Cheers Restaurant, Heritage Quay. Leave the pier, pass the security checkpoint near the taxi dispatch desk, and meet your guide there.</li>
     <li><strong>Cancellation:</strong> full refund more than 14 days before the excursion</li>
   </ul>
   <a href="/book/the-antiguan-experience/" class="btn-ocean inline-flex text-white font-semibold px-6 py-3 rounded-full text-sm">Book · $108.89</a>
@@ -1725,7 +1726,7 @@ def antiguan_experience() -> PageTuple:
   <li>The excursion is not wheelchair accessible.</li>
   <li>Wear comfortable clothes with a swimsuit underneath, walking shoes, sunglasses, sunscreen and a hat. Bring a towel and a change of clothes.</li>
   <li>This is a standard group excursion. It is not a private vehicle and it is not a small private group.</li>
-  <li>There is no pickup from the gangway. Allow about 5–10 minutes to walk from the pier to the meeting point.</li>
+  <li>There is no pickup from the gangway. Meet at Cheers Restaurant, Heritage Quay: leave the pier and pass the security checkpoint near the taxi dispatch desk. Times are Antigua local time, which can differ from the time on the ship.</li>
 </ul>
 <p class="text-gray-600 leading-relaxed">Prefer a different day? The <a href="/best-antigua-shore-excursions/" class="text-ocean-600 font-medium">excursion guide</a>, <a href="/best-beaches-in-antigua-for-cruise-passengers/" class="text-ocean-600 font-medium">beach guide</a> and <a href="/antigua-exclusive-history-and-culture-tour/" class="text-ocean-600 font-medium">history guide</a> are still here.</p>
 ''')}
@@ -1789,6 +1790,7 @@ def book_antiguan_experience_received() -> PageTuple:
 <section class="py-12 bg-white">
   <div class="max-w-xl mx-auto px-4 text-gray-600 leading-relaxed">
     <p class="mb-4">The Antiguan Experience is 4 hours and costs $108.89 per person. Lunch and drinks are included.</p>
+    <p class="mb-4">Meet at Cheers Restaurant, Heritage Quay. Leave the pier, pass the security checkpoint near the taxi dispatch desk, and meet your guide at the restaurant. The coach does not collect you from the ship. Times are Antigua local time, which can differ from the time on the ship.</p>
     <p class="mb-4">You can cancel for a full refund more than 14 days before the excursion. From the 14th day the payment is not refunded. If we cannot provide the excursion, the card is refunded in full.</p>
     <p><a class="text-ocean-600 font-semibold" href="/the-antiguan-experience/">Back to the excursion</a></p>
   </div>

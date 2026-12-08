@@ -111,7 +111,7 @@
       details =
         '<div class="mt-5 space-y-3">' +
         '<p><strong>4 hours.</strong> $108.89 per person. Lunch and drinks included.</p>' +
-        "<p>Meet about a 5–10 minute walk from the cruise pier. The exact point is on your confirmation.</p>" +
+        "<p>Meet at Cheers Restaurant, Heritage Quay. Leave the pier, pass the security checkpoint near the taxi dispatch desk, and meet your guide at the restaurant. The coach does not collect you from the ship. Times are Antigua local time, which can differ from the time on the ship.</p>" +
         "<p><strong>Free cancellation until " +
         longDate(cancelOn) +
         ".</strong> That is 14 days before this cruise date. From that day the payment is not refunded. If we cannot provide the excursion, the card is refunded in full.</p>" +
