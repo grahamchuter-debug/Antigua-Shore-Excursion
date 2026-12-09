@@ -2217,7 +2217,7 @@ def about() -> PageTuple:
   We are not a cruise line and not a pier operator. The Antiguan Experience can be booked on this site. Other pages remain planning guides.
 </p>
 <p class="text-gray-600 leading-relaxed">
-  Read our <a href="/methodology/" class="text-ocean-600 font-medium">methodology</a>
+  Read our <a href="/methodology/" class="text-ocean-600 font-medium">Our Approach</a>
   and <a href="/contact/" class="text-ocean-600 font-medium">contact</a> pages for how we work.
 </p>
 ''')}
@@ -2310,35 +2310,57 @@ def terms() -> PageTuple:
 def methodology() -> PageTuple:
     hero = hero_band(
         eyebrow="Trust",
-        title_html=f'Methodology<br/><span class="{ACCENT}">&amp; sourcing</span>',
-        lead="How we organise Antigua cruise-day guidance without inventing commercial claims.",
+        title_html=f'Our<br/><span class="{ACCENT}">Approach</span>',
+        lead="Helping you make the most of your day in Antigua.",
         image=INTRO,
         aria_label=INTRO_ALT,
-        breadcrumb="Methodology",
+        breadcrumb="Our Approach",
     )
     main = f"""
 {_prose(f'''
 <p class="text-gray-600 leading-relaxed mb-4">
-  {SITE} prioritises cruise-passenger decisions: call length, transfer burden, and whether a stop
-  sits in St John's local orbit or requires a longer south-coast or south-west commitment.
+  We believe your time ashore should be spent enjoying your destination, not worrying about complicated travel arrangements.
 </p>
-<ul class="space-y-3 text-gray-600 leading-relaxed mb-6">
-  <li>Preserve equity URLs that already attract search interest, including independent DIY intent.</li>
-  <li>Separate near-port options from longer transfers such as Nelson's Dockyard.</li>
-  <li>Avoid unsupported guarantees, star ratings, inventing fees/hours, and public product codes.</li>
-  <li>Keep commercial-shaped pages editorial until a later approved commerce phase.</li>
-  <li>Use only live Antigua-location image assets; prefer CSS-only heroes where safe photos are unavailable.</li>
-</ul>
+<p class="text-gray-600 leading-relaxed mb-6">
+  Antigua Shore Excursion is operated by Wow A Tour Limited, an independent UK travel business specialising in shore excursions for cruise passengers.
+</p>
+<h2 class="text-xl font-display font-bold text-gray-900 mb-3">Excursions designed around your cruise</h2>
+<p class="text-gray-600 leading-relaxed mb-4">
+  Our excursion information focuses on the things that matter most to cruise passengers, including departure times, excursion duration, meeting locations and the time available in port.
+</p>
+<p class="text-gray-600 leading-relaxed mb-6">
+  We assess cruise schedules alongside excursion arrangements to help you choose experiences suited to your itinerary — whether a stop sits near St John's or needs a longer south-coast transfer such as Nelson's Dockyard.
+</p>
+<h2 class="text-xl font-display font-bold text-gray-900 mb-3">Carefully selected experiences</h2>
+<p class="text-gray-600 leading-relaxed mb-4">
+  We work with excursion providers to offer a variety of experiences, from classic beach days and kayak adventures to heritage sightseeing around English Harbour.
+</p>
+<p class="text-gray-600 leading-relaxed mb-6">
+  Our excursion descriptions explain what you can expect, what is included and any additional costs or participation requirements.
+</p>
+<h2 class="text-xl font-display font-bold text-gray-900 mb-3">Clear information before you book</h2>
+<p class="text-gray-600 leading-relaxed mb-4">
+  We aim to provide clear prices, useful excursion descriptions and transparent cancellation terms so you can make an informed decision.
+</p>
+<p class="text-gray-600 leading-relaxed mb-6">
+  Where reservations require confirmation from an excursion provider, we explain this during the booking process.
+</p>
+<h2 class="text-xl font-display font-bold text-gray-900 mb-3">Independent destination guidance</h2>
+<p class="text-gray-600 leading-relaxed mb-6">
+  We are independent of cruise lines. Our destination guides are designed to help you discover Antigua and choose the experiences that best suit your interests, including independent options when that is the better fit for your call.
+</p>
+<h2 class="text-xl font-display font-bold text-gray-900 mb-3">Here to help</h2>
+<p class="text-gray-600 leading-relaxed mb-4">
+  If you have questions about an excursion, your cruise itinerary or an existing reservation, please <a href="/contact/" class="text-ocean-600 font-medium">contact our team</a>.
+</p>
 <p class="text-gray-600 leading-relaxed">
-  Softened wording (“often”, “roughly”, “confirm live”) marks uncertainty on minutes and berth details.
-  See <a href="/about/" class="text-ocean-600 font-medium">about</a> and
-  <a href="/contact/" class="text-ocean-600 font-medium">contact</a>.
+  Antigua Shore Excursion is operated by Wow A Tour Limited, UK company registration number 11426960.
 </p>
 ''')}
 """
     meta: Meta = {
-        "title": f"Methodology | {SITE}",
-        "description": f"How {SITE} researches and organises Antigua cruise shore excursion planning guides.",
+        "title": f"Our Approach | {SITE}",
+        "description": f"How {SITE} helps cruise passengers plan and book shore excursions in Antigua.",
         "canonical_path": "/methodology/",
         "page_id": "methodology",
         "og_image": INTRO,
